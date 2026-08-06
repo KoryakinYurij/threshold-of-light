@@ -52,10 +52,10 @@
 Проект, ветка прототип-дипсик. Рабочая копия — Windows:
 `D:\Code AI\Games\Godot v1` (там владелец собирает и играет, там же git).
 Синхронизация файлов с VPS — через rclone-зеркало `~/projects/godot/work/`
-и команду `godot-sync` (см. `~/projects/godot/AGENTS.md`); git-операции —
+и команду `~/projects/godot/tools/godot-sync` (см. `~/projects/godot/AGENTS.md`); git-операции —
 только на Windows через SSH (в зеркале нет `.git`).
-**Перед началом обязательно `godot-sync` (подтянуть свежее), после работы
-`godot-sync` (залить правки) и на Windows: commit + `git push`** — иначе
+**Перед началом обязательно `~/projects/godot/tools/godot-sync` (подтянуть свежее), после работы
+`~/projects/godot/tools/godot-sync` (залить правки) и на Windows: commit + `git push`** — иначе
 следующий исполнитель будет чинить уже починенное.
 Прочитай docs/prototype/PLAN-v0.1-deepseek.md, раздел T-0X, и
 docs/prototype/ANSWERS-v0.1.md (если существует).

@@ -14,11 +14,11 @@
 
 - **Hub** — single persistent screen with central Lighthouse and modular sockets around it.
 - **Module** — buildable/upgradeable structure in the Hub that changes expedition rules.
-- **Expedition** — short (5–12 min) run through a 7-node graph of encounters.
-- **Node** — one encounter on the expedition graph: combat, resource, event, safe camp, extraction, elite, guardian.
+- **Expedition** — short (5–12 min) run through a graph of 7 depth rows / 12–17 encounter nodes; the player traverses one 7-node path. See ADR-008.
+- **Node** — one encounter on the expedition graph: combat, resource, event, safe camp, elite, guardian (no extraction type — exit is available after any node, ADR-007).
 - **Scout** — player character sent into expeditions. Human silhouette (greybox: simple geometry).
 - **Route** — ordered path through the expedition graph, chosen sequentially (2–3 options per step).
-- **Extraction** — voluntary end of expedition at an extraction node; preserves stable loot, loses unstable loot on death.
+- **Extraction** — voluntary end of expedition, available after any cleared node; preserves stable loot, loses unstable loot on death. See ADR-007.
 - **Light** — passive hub resource, powers modules.
 - **Materials** — expedition resource, spent on hub modules.
 - **Memories** — expedition reward, unlocks rules, modifiers, new enemies/events.
@@ -37,14 +37,14 @@
 - Stable runtime IDs for entities; signals named as past-tense events (`item_collected`, `enemy_defeated`, `module_built`).
 - Fixed simulation tick for economy; physics tick for movement/collisions.
 - Seed-controlled reproducible expeditions.
-- Custom Resources for static definitions in `res://data/`; edit in Inspector.
+- Static definitions (modules, enemies, encounters, modifiers, loot tables) are **JSON tables** in `res://data/`, loaded by a typed loader (ADR-006). Scenes/themes stay `.tres` resources.
 
 ## Naming
 
 - Scene and script files: snake_case (e.g., `hub_screen.tscn`, `hub_screen.gd`) — Godot convention; `class_name` and node names stay PascalCase (e.g., `HubScreen`)
 - **Autoload singletons do NOT declare `class_name`** — the autoload registration name is the only global name (`GameState`, `EventBus`, `SeedService`). Declaring both raises `Class "X" hides an autoload singleton`. See ADR-005.
 - Groups: snake_case (e.g., `enemies`, `interactables`)
-- Data Resources: PascalCase + `Definition` suffix (e.g., `EnemyDefinition.tres`)
+- Data tables: snake_case JSON files in `res://data/` (ADR-006); type keys use PascalCase `Definition` naming (e.g., `EnemyDefinition`).
 
 ## Version
 
@@ -67,6 +67,10 @@ See `README.md` for full design doc.
 - Save format: JSON via `FileAccess` for save slots; `ConfigFile` (INI) only for settings (see ADR-001). Atomic write, 3 slots, backup.
 - **Save typing:** `JSON.parse_string` returns every number as float — cast each integer field explicitly on read, via a typed DTO layer per section. See ADR-003.
 - **Master seed** is capped to `2^53-1` so it survives a JSON round-trip intact; sub-seeds are derived, never stored. See ADR-004.
+- Static definitions are JSON tables — see ADR-006.
+- Extraction is available after any cleared node — see ADR-007.
+- Expedition graph: 7 depth rows, 12–17 nodes, one 7-node player path — see ADR-008.
+- Ranged enemies must remain fair within visible/player-accessible arena bounds — see ADR-009.
 - Hub layout: fixed socket positions around lighthouse (no free drag-and-drop in MVP).
 - Expedition navigation: sequential choice (2–3 visible options per step).
 - Audio: deferred to Phase 2.

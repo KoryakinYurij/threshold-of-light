@@ -3,7 +3,7 @@
 **Статус:** draft · **Фаза:** 1 (Greybox) · **Закрывает пункты плана:** 3 (HubScreen), 4 (ModuleDefinition)
 **Закрывает acceptance:** №1 (хаб с маяком и 1 модулем), №4 (ресурсы тратятся на улучшение), №5 (улучшение меняет правило экспедиции)
 
-Основания: `design-and-release-supplement.md` §3.1, §3.3, §3.4 · `prompt_hub_expeditions_professional.md` §6–7 · ADR-002.
+Основания: `design-and-release-supplement.md` §3.1, §3.3, §3.4 · `prompt_hub_expeditions_professional.md` §6–7 · ADR-002, ADR-006.
 Зависит от: SPEC-01 (`HubState`, `EventBus`).
 
 ---
@@ -59,7 +59,7 @@
 
 **Проверка «не фон»:** ни один уровень не описывается как «+X% к чему-то». Каждый меняет поведение снаряда, и у каждого есть уровень, на котором он **хуже** предыдущего.
 
-## 3. ModuleDefinition (Custom Resource)
+## 3. ModuleDefinition (JSON-таблица, ADR-006)
 
 ```gdscript
 # scripts/hub/module_definition.gd
@@ -80,9 +80,9 @@ class_name ModuleDefinition extends Resource
 @export var projectile_bounces: PackedInt32Array = []   # [0, 0, 1]
 ```
 
-Ресурс живёт в `res://data/hub_modules/forge_of_form.tres`, редактируется в инспекторе.
+Определение живёт в `res://data/hub_modules/forge_of_form.json` (ADR-006) и загружается типизированным загрузчиком определений; поля — те же, что в схеме выше. Правки — в JSON, валидация и касты типов — в загрузчике (дисциплина ADR-003).
 
-**Правило единственного источника чисел** (`design-supp` §3.3): баланс лежит **либо** в `.tres`, **либо** в таблице — не в обоих. Канон — `.tres`; таблицы в `docs/` носят справочный характер и помечаются как таковые.
+**Правило единственного источника чисел** (`design-supp` §3.3): баланс лежит **либо** в JSON-таблице, **либо** в таблице-копии — не в обоих. Канон — JSON-таблица в `res://data/` (ADR-006); таблицы в `docs/` носят справочный характер и помечаются как таковые.
 
 **Связь с боем:** `CombatDirector` при старте арены читает уровень модуля из `HubState.modules["forge_of_form"]` и применяет соответствующий индекс массива. Он **не** держит своих копий этих чисел (см. SPEC-04 §3).
 

@@ -3,7 +3,7 @@
 **Статус:** draft · **Фаза:** 1 (Greybox) · **Закрывает пункты плана:** 7 (Player), 8 (Enemy), 9 (CombatDirector)
 **Закрывает acceptance:** обслуживает №3 и №5 (правило экспедиции от модуля проявляется здесь)
 
-Основания: `godot-47-supplement.md` §7 · `design-and-release-supplement.md` §5.1–5.2, §6 · `prompt_hub_expeditions_professional.md` §10.
+Основания: `godot-47-supplement.md` §7 · `design-and-release-supplement.md` §5.1–5.2, §6 · `prompt_hub_expeditions_professional.md` §10 · ADR-009.
 Зависит от: SPEC-01 (`EventBus`, `SeedService`), SPEC-02 (`ModuleDefinition`), SPEC-03 (`node_entered`).
 
 ---
@@ -32,6 +32,8 @@ scenes/combat/combat_arena.tscn
 | Размер арены | 1280 × 720 (1 экран, без скролла) | = viewport из `project.godot`; не требует камеры-следования в greybox |
 | Врагов на узел | 2 (`COMBAT`), 3 (`ELITE` — 2 обычных + 1 элитный) | аудит §3 п.4 («2–3 врага на узел») |
 | Целевая длительность | 60–120 c | §5.1, **зафиксировано** |
+
+**Fairness contract (owner finding, 2026-08-05; ADR-009):** ranged enemy `Shooter` must not be able to occupy or attack from outside the player-accessible/visible combat area. The player must have a reachable line of approach or a clearly bounded arena rule; no damage may come from an area the player cannot enter, see, or meaningfully contest. This is a documentation contract only; implementation is deferred to a later combat task.
 
 Арена — один экран. Обоснование: при 60–120 c на узел прокрутка и исследование не помещаются в бюджет, а камера-следование — работа, не нужная для greybox.
 
@@ -108,9 +110,13 @@ IDLE → SEEK → TELEGRAPH → ATTACK → RECOVER → SEEK
 | `ATTACK` | 0.15 c | по таймеру → `RECOVER` |
 | `RECOVER` | 0.65 c | по таймеру → `SEEK` |
 
+**Стрелок — отдельный fairness-тест:** при дистанционной атаке игрок не должен быть вынужден получать урон из-за границы доступной арены. Проверить границы перемещения/спавна/прицеливания и соответствие визуальной арены физическим стенам. Конкретный способ (clamp, bounded spawn, camera/arena expansion или другой) выбрать в реализации после плейтеста.
+
 `TELEGRAPH` = 0.5 c (стартовое значение ANSWERS Q-14, слайдер F1 0.1–1.0) против кулдауна дэша 0.8 c: игрок успевает среагировать, но не может дэшить каждую атаку бесплатно. Полный цикл ≈ 1.3 c (0.5 + 0.15 + 0.65); кулдаун атаки из §4 (1.2 c) — соседняя гипотеза, калибруются в тикете 08.
 
 Greybox-телеграф: смена цвета врага + рост масштаба. **Цвет не единственный признак** — требование промта §10 (различимость не только по цвету).
+
+**Решение 2026-08-05** (research supplement §8.2): FSM остаётся инструментом Phase 1–2 для игрока и врагов. Спайк behavior tree (`bitbrain/beehave`) на одном типе врага — Phase 2; переход на BT — только по результатам спайка, не заранее.
 
 ## 6. Матрица коллизий
 

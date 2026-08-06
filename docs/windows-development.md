@@ -30,7 +30,7 @@ You can also double-click `project.godot`. On the first open, Godot imports asse
 After T-02, **all Godot execution is Windows-only**: Godot launches, manual
 playtesting, visual debugging, tests, and exports. The previous VPS/headless runs
 are historical T-02 verification only. The VPS is still used as a **file mirror**
-for the remote coding agent: `~/projects/godot/work/` synced via `godot-sync`
+for the remote coding agent: `~/projects/godot/work/` synced via `~/projects/godot/tools/godot-sync`
 (rclone), see `~/projects/godot/AGENTS.md`. No Godot runs on the VPS.
 
 Project root:
