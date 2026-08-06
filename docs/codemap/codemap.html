@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кодовая карта — Порог Света (Godot)</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#111a2c; --panel2:#0f1729; --line:#24334d;
+  --text:#dbe6f4; --muted:#7e93ad; --accent:#5eead4; --dim:0.10;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif;overflow:hidden}
+#app{display:flex;height:100vh}
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:18px;padding:10px 18px;
+  background:linear-gradient(180deg,#131d33,#0e1626);border-bottom:1px solid var(--line);
+  flex-wrap:wrap;z-index:5}
+header .title{font-size:17px;font-weight:700;letter-spacing:.3px;color:#f1f7ff}
+header .title small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+header .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+  background:#16213a;border:1px solid var(--line);font-size:12px;color:var(--text);white-space:nowrap}
+.badge b{font-family:ui-monospace,Consolas,monospace;color:#9fe8e0}
+.badge .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.badge .dirty{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.badge .clean{background:#34d399;box-shadow:0 0 8px #34d399}
+/* ---------- sidebar ---------- */
+#sidebar{width:340px;min-width:340px;background:var(--panel);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;overflow:hidden}
+.sb-section{border-bottom:1px solid var(--line);padding:12px 14px;overflow-y:auto}
+.sb-section h3{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);
+  margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+#legend .leg-row{display:flex;align-items:center;gap:8px;padding:2px 0;font-size:12.5px}
+#legend .sw{width:14px;height:14px;border-radius:4px;flex:none}
+#legend .sw.line{height:4px;border-radius:2px;width:20px}
+#flows{flex:1 1 auto;max-height:32%}
+#commits{flex:1 1 auto;max-height:32%;overflow-y:auto}
+#flows .flow{display:block;width:100%;text-align:left;background:#14203a;border:1px solid var(--line);
+  border-radius:8px;padding:7px 10px;margin-bottom:6px;color:var(--text);cursor:pointer;font-size:12.5px;transition:.15s}
+#flows .flow:hover{border-color:#3b5a8a;transform:translateX(2px)}
+#flows .flow.active{border-color:var(--accent);background:#16283f;box-shadow:0 0 0 1px var(--accent)}
+#flows .flow .fid{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--muted)}
+#details{flex:1 1 auto;max-height:46%;background:var(--panel2)}
+#details .dd{font-size:12.5px;margin-bottom:8px}
+#details .dd b{color:#9fe8e0;display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px;color:var(--muted)}
+#details .dd code{color:#ffd76a;word-break:break-word}
+#details .dd ul{padding-left:16px;color:#c8d6ea}
+#details .hint{color:var(--muted);font-size:12.5px;padding:14px;line-height:1.6}
+#commit-list .cmm{display:block;width:100%;text-align:left;background:#14203a;border:1px solid var(--line);
+  border-radius:8px;padding:6px 10px;margin-bottom:5px;color:var(--text);cursor:pointer;font-size:11.5px;transition:.15s}
+#commit-list .cmm:hover{border-color:#3b5a8a;transform:translateX(2px)}
+#commit-list .cmm.active{border-color:var(--accent);background:#16283f}
+#commit-list .cmm .ch{font-family:ui-monospace,Consolas,monospace;color:#9fe8e0}
+#commit-list .cmm .dt{color:var(--muted);font-size:10px}
+#commit-list .cmm .mds{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+#commit-list .cmm .md{font-size:9px;padding:1px 6px;border-radius:999px;background:#1b2a49;color:#c3d2e8}
+#commit-list .cmm .md.off{opacity:.4}
+/* ---------- stage ---------- */
+#stage{flex:1;position:relative;overflow:hidden;background:
+  radial-gradient(1200px 700px at 60% 30%,#0e1830 0%,#0a1120 60%,#080d18 100%)}
+#toolbar{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:8px;align-items:center;z-index:4;flex-wrap:wrap}
+#search{flex:0 1 300px;background:#131d33;border:1px solid var(--line);color:var(--text);
+  border-radius:8px;padding:7px 12px;font-size:13px;outline:none;min-width:150px}
+#search:focus{border-color:var(--accent)}
+.zoombtn{background:#131d33;border:1px solid var(--line);color:var(--text);border-radius:8px;
+  width:30px;height:30px;cursor:pointer;font-size:15px;transition:.12s}
+.zoombtn:hover{background:#1b2a49;border-color:#3b5a8a}
+#filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#c3d2e8;
+  background:#131d33;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;user-select:none;transition:.12s}
+.chip input{accent-color:var(--accent)}
+.chip.off{opacity:.38}
+svg{display:block;position:absolute;inset:0;cursor:grab}
+svg.dragging{cursor:grabbing}
+.edge{fill:none;stroke-linecap:round}
+.node-group{cursor:pointer}
+.node-box{transition:filter .18s}
+.node-box:hover{filter:brightness(1.35)}
+.node-label{font-size:12px;fill:#eaf2ff;font-weight:600;pointer-events:none}
+.node-sub{font-size:9.5px;fill:#8ea5c4;pointer-events:none}
+.boundary{fill:rgba(120,160,220,.045);stroke:#2a3d61;stroke-dasharray:6 5;stroke-width:1}
+.boundary-label{font-size:10.5px;fill:#5b7296;letter-spacing:1.5px;text-transform:uppercase}
+.edge-text{font-size:9px;fill:#6f86a6}
+.hint-corner{position:absolute;left:14px;bottom:12px;color:#4d6180;font-size:11.5px;z-index:3;
+  background:rgba(11,18,32,.7);padding:5px 10px;border-radius:6px;border:1px solid #1c2a45}
+::selection{background:#164e63}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">Кодовая карта
+    <small id="meta-repo">Порог Света (Threshold of Light) — Godot 4.7 prototype</small>
+  </div>
+  <div class="meta">
+    <span class="badge">сгенерировано <b id="meta-time">–</b></span>
+    <span class="badge">commit <b id="meta-commit">–</b></span>
+    <span class="badge">ветка <b id="meta-branch">–</b></span>
+    <span class="badge" id="meta-dirty-wrap"><span class="dot clean" id="meta-dirty-dot"></span><span id="meta-dirty-txt">чисто</span></span>
+  </div>
+</header>
+<div id="app">
+  <aside id="sidebar">
+    <div class="sb-section" id="legend">
+      <h3>Типы модулей</h3>
+      <div id="leg-nodes"></div>
+      <h3 style="margin-top:10px">Связи</h3>
+      <div id="leg-edges"></div>
+    </div>
+    <div class="sb-section" id="flows">
+      <h3>Сквозные потоки <span id="flow-count"></span></h3>
+      <div id="flow-list"></div>
+    </div>
+    <div class="sb-section" id="commits">
+      <h3>Коммиты (последние <span id="commit-count">–</span>) <span style="text-transform:none">— клик подсветит модули</span></h3>
+      <div id="commit-list"></div>
+    </div>
+    <div class="sb-section" id="details">
+      <h3>Детали</h3>
+      <div id="detail-body"><div class="hint">Кликните по модулю на карте, чтобы увидеть его<br>
+        upstream-вызывающих, downstream-зависимости, тесты и потоки.<br>
+        Клик по потоку подсветит его полный путь.<br><br>
+        <b style="color:#5eead4">Коммиты в карте:</b> каждый модуль несёт метку последнего
+        коммита, тронувшего его файлы; список коммитов — внизу панели деталей.</div></div>
+    </div>
+  </aside>
+  <main id="stage">
+    <div id="toolbar">
+      <input id="search" placeholder="Поиск модуля (id, роль, путь)…">
+      <button class="zoombtn" id="z-in" title="Приблизить">+</button>
+      <button class="zoombtn" id="z-out" title="Отдалить">−</button>
+      <button class="zoombtn" id="z-fit" title="Вписать">⤢</button>
+      <div id="filters"></div>
+    </div>
+    <svg id="svg"></svg>
+    <div class="hint-corner">Колесо — зум · drag по фону — панорама · drag модуля — переместить · Esc — сброс</div>
+  </main>
+</div>
+<script>
+const DATA = {"generated_at": "2026-08-06T02:38:37+00:00", "generated_from_commit": "662bc6765f543cbcafa25d275751c467e417ea35", "branch": "прототип-дипсик", "working_tree_dirty": true, "scope": ["assets", "docs", "scenes", "scripts", "tests", "tools", "root-config"], "nodes": [{"id": "boot", "path": ["project.godot"], "role": "Движок и конфигурация: [autoload] регистрирует 5 синглтонов, main_scene, ввод, физические слои", "entrypoints": ["run/main_scene = res://scenes/main/main_menu.tscn", "[autoload] EventBus/SeedService/GameState/SaveManager/SceneRouter"], "tests": ["tests/run_tests.gd (EXPECTED_AUTOLOADS, порядок автолоадов)"], "constraints": ["ADR-001 (Godot 4.7.1 pinned)", "ADR-005 (автолоады без class_name)", "физические слои World/Player/Enemy/Projectile/Pickup"], "evidence": [{"file": "project.godot", "symbol": "[autoload]"}], "type": "entry", "layer": 0, "last_commit": {"hash": "e5f5e49", "date": "2026-08-02", "subject": "feat: implement T-02 skeleton and save pipeline"}}, {"id": "main-menu", "path": ["scenes/main/main_menu.gd", "scenes/main/main_menu.tscn"], "role": "Стартовое меню: кнопка Старт эмитит game_started(0) в EventBus (SPEC-01 §3)", "entrypoints": ["_ready()", "_on_start_pressed()"], "tests": ["tests/run_tests.gd (_suite_scene_flow: StartButton → game_started(0))"], "constraints": ["SPEC-01 §3: локальный start_pressed удалён — только EventBus", "слот 0 дефолтный до T-07"], "evidence": [{"file": "scenes/main/main_menu.gd", "symbol": "EventBus.game_started.emit(0)"}], "type": "scene", "layer": 1, "last_commit": {"hash": "e5f5e49", "date": "2026-08-02", "subject": "feat: implement T-02 skeleton and save pipeline"}}, {"id": "event-bus", "path": ["scripts/core/event_bus.gd"], "role": "Центральная шина событий (автолоад №1, ноль зависимостей): UI эмитит *_requested, владельцы отвечают past-tense", "entrypoints": ["signal game_started(slot)", "signal combat_requested()", "signal save_requested(reason)", "signal module_upgrade_requested(module_id)"], "tests": ["tests/run_tests.gd (автолоад зарегистрирован, без class_name)"], "constraints": ["CONTEXT.md: UI не мутирует состояние напрямую", "SPEC-01 §2 (набор сигналов)"], "evidence": [{"file": "scripts/core/event_bus.gd", "symbol": "signal game_started(slot: int)"}], "type": "core", "layer": 1, "last_commit": {"hash": "5f545a7", "date": "2026-08-03", "subject": "T-03: бой и панель тюнинга (скаут, FSM-враг, game feel, F1-ползунки)"}}, {"id": "game-state", "path": ["scripts/core/game_state.gd"], "role": "Держатель состояния (автолоад №3): владеет ProfileState/HubState/RunState, begin_run/end_run/reset", "entrypoints": ["begin_run(master_seed=-1)", "end_run()", "reset()"], "tests": ["tests/run_tests.gd (_suite_save_roundtrip)"], "constraints": ["Не God object — три состояния независимы", "Не вызывает SaveManager напрямую (запрет циклов, SPEC-01 §1) — только через EventBus.save_requested"], "evidence": [{"file": "scripts/core/game_state.gd", "symbol": "func begin_run(master_seed: int = -1)"}], "type": "core", "layer": 1, "last_commit": {"hash": "3dfa9ca", "date": "2026-08-02", "subject": "docs: set Windows-only development handoff"}}, {"id": "state-models", "path": ["scripts/core/profile_state.gd", "scripts/core/hub_state.gd", "scripts/core/run_state.gd"], "role": "Модели состояния: ProfileState (постоянные разблокировки), HubState (забанкованные ресурсы), RunState (текущий забег, pending_*)", "entrypoints": ["ProfileState.new()", "HubState.new()", "RunState.new()"], "tests": ["tests/run_tests.gd (типы после загрузки: TYPE_INT, PackedInt32Array)"], "constraints": ["ADR-002 (pending_* под риском до эвакуации)", "ADR-004 (хранится только master_seed, под-сиды не сохраняются)", "RefCounted, не Node"], "evidence": [{"file": "scripts/core/profile_state.gd", "symbol": "class_name ProfileState"}, {"file": "scripts/core/hub_state.gd", "symbol": "class_name HubState"}, {"file": "scripts/core/run_state.gd", "symbol": "class_name RunState"}], "type": "state", "layer": 2, "last_commit": {"hash": "e5f5e49", "date": "2026-08-02", "subject": "feat: implement T-02 skeleton and save pipeline"}}, {"id": "seed-service", "path": ["scripts/core/seed_service.gd"], "role": "Сиды (автолоад №2): мастер-сид ≤ 2^53-1, детерминированные под-сиды graph/loot/combat, целочисленный mix", "entrypoints": ["new_master_seed()", "normalize(raw)", "graph_seed(master)", "loot_seed(master)", "combat_seed(master)", "rng_for(sub_seed)"], "tests": ["tests/run_tests.gd (_suite_seed_service, _suite_seed_boundaries)"], "constraints": ["ADR-004: кап 2^53-1 (JSON round-trip), только целочисленная деривация, три независимых потока", "ни одного float на пути сида"], "evidence": [{"file": "scripts/core/seed_service.gd", "symbol": "func combat_seed(master: int) -> int"}], "type": "core", "layer": 1, "last_commit": {"hash": "e5f5e49", "date": "2026-08-02", "subject": "feat: implement T-02 skeleton and save pipeline"}}, {"id": "scene-router", "path": ["scripts/core/scene_router.gd"], "role": "Смена сцен (автолоад №5): единственное место change_scene_to_file, маршруты по сигналам шины", "entrypoints": ["_on_game_started(slot)", "_on_node_entered(node_index, node_type)", "_goto(path)"], "tests": ["tests/run_tests.gd (_suite_scene_flow)", "tests/scene_flow_probe.gd"], "constraints": ["SPEC-01 §1: сцены друг о друге не знают", "EXPEDITION_MAP_SCENE ещё не существует (T-03/T-04) — логирует ошибку"], "evidence": [{"file": "scripts/core/scene_router.gd", "symbol": "func _goto(path: String)"}], "type": "core", "layer": 1, "last_commit": {"hash": "5f545a7", "date": "2026-08-03", "subject": "T-03: бой и панель тюнинга (скаут, FSM-враг, game feel, F1-ползунки)"}}, {"id": "save-manager", "path": ["scripts/persistence/save_manager.gd"], "role": "Сейвы (автолоад №4): JSON через FileAccess, атомарная запись .tmp→.bak→rename, 3 слота, load_or_create", "entrypoints": ["save_to_slot(slot)", "load_from_slot(slot)", "load_or_create(slot)", "delete_slot(slot)"], "tests": ["tests/run_tests.gd (_suite_save_roundtrip, _suite_atomicity_and_backup, _suite_backup_failure)"], "constraints": ["ADR-001 (JSON, не ConfigFile)", "SPEC-01 §6 (атомарность: слот не трогается при битом .tmp)", "При битом основном файле падает на .bak"], "evidence": [{"file": "scripts/persistence/save_manager.gd", "symbol": "func save_to_slot(slot: int) -> bool"}], "type": "persistence", "layer": 1, "last_commit": {"hash": "3dfa9ca", "date": "2026-08-02", "subject": "docs: set Windows-only development handoff"}}, {"id": "save-schema", "path": ["scripts/persistence/save_envelope.gd", "scripts/persistence/save_schema.gd"], "role": "DTO-слой: типизированный SaveEnvelope v1 + конвертация Dictionary↔состояние с явными кастами int()/float()", "entrypoints": ["SaveSchema.envelope_to_dict(env)", "SaveSchema.envelope_from_dict(d)", "SaveEnvelope.VERSION"], "tests": ["tests/run_tests.gd (typeof == TYPE_INT, run_state == null в хабе)"], "constraints": ["ADR-003: ни одно число из JSON не используется без каста", "касты только здесь"], "evidence": [{"file": "scripts/persistence/save_schema.gd", "symbol": "static func envelope_to_dict(env: SaveEnvelope)"}], "type": "persistence", "layer": 2, "last_commit": {"hash": "e5f5e49", "date": "2026-08-02", "subject": "feat: implement T-02 skeleton and save pipeline"}}, {"id": "settings-store", "path": ["scripts/persistence/settings_store.gd"], "role": "Настройки: ConfigFile (INI), отдельно от сейвов; не автолоад, без состояния", "entrypoints": ["get_value(section, key, default)", "set_value(section, key, value)", "load_config()", "save_config(cfg)"], "tests": ["tests/run_tests.gd (_suite_settings)"], "constraints": ["ADR-001 (ConfigFile только для настроек)", "путь user://settings.cfg"], "evidence": [{"file": "scripts/persistence/settings_store.gd", "symbol": "static func set_value(section: String, key: String, value: Variant)"}], "type": "persistence", "layer": 3, "last_commit": {"hash": "e5f5e49", "date": "2026-08-02", "subject": "feat: implement T-02 skeleton and save pipeline"}}, {"id": "combat-core", "path": ["scripts/combat/damage_data.gd", "scripts/combat/health_component.gd", "scripts/combat/hurtbox.gd", "scripts/combat/melee_hitbox.gd"], "role": "Примитивы боя: DamageData (паспорт атаки), HealthComponent (i-frames 0.12), Hurtbox (приём), MeleeHitbox (swing-окно)", "entrypoints": ["HealthComponent.take_damage(data)", "HealthComponent.heal(amount)", "Hurtbox.take_attack(hitbox)", "MeleeHitbox.activate(damage, knockback)", "build_attack()"], "tests": ["tests/combat_smoke.gd (melee pipeline, 3 удара = смерть, i-frames)"], "constraints": ["godot-combat-system: урон всегда объектом DamageData", "скоуп попаданий — физические слои, не группы", "swing-окно в немаcштабированном времени"], "evidence": [{"file": "scripts/combat/health_component.gd", "symbol": "func take_damage(data: DamageData) -> bool"}, {"file": "scripts/combat/damage_data.gd", "symbol": "class_name DamageData"}], "type": "combat", "layer": 4, "last_commit": {"hash": "4300c2a", "date": "2026-08-04", "subject": "feat(combat): T-03b блок 3 — разнообразие (Рой, Стрелок со снарядом, волны, элита, фаза отчаяния)"}}, {"id": "combat-arena", "path": ["scenes/combat/combat_arena.gd", "scenes/combat/combat_arena.tscn"], "role": "Арена T-03b: владелец параметров тюнинга, единый time_scale (хит-стоп/slow-mo), волны, дроп, HUD", "entrypoints": ["_ready()", "get_parameter(key)", "set_parameter(key, value)", "emit_feedback(at, shake, stop)", "on_player_hit(at, amount)", "spawn_projectile(...)", "_start_wave(index)"], "tests": ["tests/combat_smoke.gd (весь смоук: волны, элита, дроп, сиды)"], "constraints": ["ADR-004: ВСЯ геймплейная случайность через _combat_rng (randi()/randf() запрещены)", "материалы — сессионные, без сейва до T-04", "WAVE_COMPOSITIONS: 3 волны"], "evidence": [{"file": "scenes/combat/combat_arena.gd", "symbol": "func _start_wave(index: int)"}], "type": "combat", "layer": 2, "last_commit": {"hash": "dc2cc4d", "date": "2026-08-04", "subject": "fix(combat): T-03b по ревью — slow-mo не обрезается на переходе волны, source_id снаряда, частицы на попадание снаряда"}}, {"id": "scout", "path": ["scenes/combat/scout.gd"], "role": "Скаут (игрок): движение, дэш с i-frames, мели-атака, input buffer; HP в HealthComponent", "entrypoints": ["_physics_process(delta)", "_attack()", "_on_health_changed(current, maximum)"], "tests": ["tests/combat_smoke.gd (scout._attack → урон 10)"], "constraints": ["HP из ползунка scout_hp (arena.get_parameter)", "атака 10 урона, кулдаун 0.25"], "evidence": [{"file": "scenes/combat/scout.gd", "symbol": "func _attack() -> void"}], "type": "combat", "layer": 3, "last_commit": {"hash": "1739e0d", "date": "2026-08-03", "subject": "fix: враг стабильно умирает с 3 ударов (мели-досягаемость, видимая смерть, живой слайдер HP скаута) + регресс-тест"}}, {"id": "enemies", "path": ["scenes/combat/enemy_base.gd", "scenes/combat/pursuer.gd", "scenes/combat/shooter.gd", "scenes/combat/swarm.gd"], "role": "Враги: EnemyBase (элита HP×2.5/скорость×1.5/урон×1.6, фаза отчаяния <25%) + FSM-подвиды Pursuer/Shooter/Swarm", "entrypoints": ["setup_enemy(arena, target, elite)", "eff_speed(base)", "eff_damage(base)", "in_despair()"], "tests": ["tests/combat_smoke.gd (элита, отчаяние, стрелок-снаряд)"], "constraints": ["SPEC-04: преследователь 30 HP (3 удара скаута)", "runtime-спавн: HealthComponent/Hurtbox строятся кодом в _init", "ENEMY_LAYER = 8"], "evidence": [{"file": "scenes/combat/enemy_base.gd", "symbol": "func setup_enemy(arena_node: Node, t: Node, elite: bool)"}], "type": "combat", "layer": 3, "last_commit": {"hash": "dc2cc4d", "date": "2026-08-04", "subject": "fix(combat): T-03b по ревью — slow-mo не обрезается на переходе волны, source_id снаряда, частицы на попадание снаряда"}}, {"id": "combat-fx", "path": ["scenes/combat/projectile.gd", "scenes/combat/damage_number.gd", "scenes/combat/hit_particles.gd", "scenes/combat/material_shard.gd"], "role": "Эффекты боя: снаряд стрелка (RANGED, collision_mask=Player), числа урона, частицы, осколки дропа (материал/лечение)", "entrypoints": ["Projectile.setup(...)", "DamageNumber.setup(text, at, color)", "HitParticles.setup(at)", "MaterialShard.setup(arena, kind, at, scatter)"], "tests": ["tests/combat_smoke.gd (дроп, лечение +10, снаряд)"], "constraints": ["PROCESS_MODE_ALWAYS + unscaled delta — не замирают на хит-стопе", "визуальный RNG не считается геймплейным"], "evidence": [{"file": "scenes/combat/projectile.gd", "symbol": "func build_attack() -> DamageData"}], "type": "combat", "layer": 3, "last_commit": {"hash": "4300c2a", "date": "2026-08-04", "subject": "feat(combat): T-03b блок 3 — разнообразие (Рой, Стрелок со снарядом, волны, элита, фаза отчаяния)"}}, {"id": "hub", "path": ["scenes/main/hub_screen.gd", "scenes/main/hub_screen.tscn"], "role": "Хаб-заглушка (T-02/T-05): показывает материалы/добычу из GameState.hub, кнопка «Тестовый бой» → combat_requested", "entrypoints": ["_ready()", "_on_combat_pressed()"], "tests": ["tests/scene_flow_probe.gd (переход в hub_screen.tscn)"], "constraints": ["настоящий хаб с маяком и сокетами — T-05", "читает GameState.hub напрямую"], "evidence": [{"file": "scenes/main/hub_screen.gd", "symbol": "EventBus.combat_requested.emit()"}], "type": "scene", "layer": 2, "last_commit": {"hash": "5f545a7", "date": "2026-08-03", "subject": "T-03: бой и панель тюнинга (скаут, FSM-враг, game feel, F1-ползунки)"}}, {"id": "tuning-panel", "path": ["scenes/ui/tuning_panel.gd"], "role": "F1-панель тюнинга: 15 ползунков → arena.set_parameter → SettingsStore; применяется сразу", "entrypoints": ["_input (F1 toggle)", "_build_panel()", "_refresh()"], "tests": ["tests/combat_smoke.gd (panel.sliders.size() == 15)"], "constraints": ["значения сохраняются между запусками", "definitions в коде (15 ключей = DEFAULTS арены)"], "evidence": [{"file": "scenes/ui/tuning_panel.gd", "symbol": "func _refresh()"}], "type": "ui", "layer": 3, "last_commit": {"hash": "4300c2a", "date": "2026-08-04", "subject": "feat(combat): T-03b блок 3 — разнообразие (Рой, Стрелок со снарядом, волны, элита, фаза отчаяния)"}}, {"id": "tests", "path": ["tests/run_tests.gd", "tests/run_tests.tscn", "tests/combat_smoke.gd", "tests/combat_smoke.tscn", "tests/scene_flow_probe.gd"], "role": "Тест-харнесс: run_tests (каркас T-02: автолоады/сиды/сейв/настройки/сцен-флоу) + combat_smoke (бой T-03) + scene_flow_probe", "entrypoints": ["res://tests/run_tests.tscn", "res://tests/combat_smoke.tscn"], "tests": ["tools/test.cmd (импорт → run_tests → combat_smoke)"], "constraints": ["гейт: ЗЕЛЕНО + RC=0", "scene-flow в headless VPS пропускается — проверяется на Windows"], "evidence": [{"file": "tests/run_tests.gd", "symbol": "func _suite_save_roundtrip()"}], "type": "test", "layer": 5, "last_commit": {"hash": "4300c2a", "date": "2026-08-04", "subject": "feat(combat): T-03b блок 3 — разнообразие (Рой, Стрелок со снарядом, волны, элита, фаза отчаяния)"}}, {"id": "tools", "path": ["tools/test.cmd", "tools/build.cmd"], "role": "CI-скрипты: test.cmd (импорт → тесты), build.cmd (импорт → тесты → export-release Windows)", "entrypoints": ["tools/test.cmd", "tools/build.cmd [--no-tests]"], "tests": ["—"], "constraints": ["запуск только на Windows (Godot на VPS нет)", "export_presets.cfg: Windows Desktop"], "evidence": [{"file": "tools/test.cmd", "symbol": "res://tests/run_tests.tscn"}], "type": "tooling", "layer": 5, "last_commit": {"hash": "f1f8208", "date": "2026-08-04", "subject": "feat(combat): T-03b блок 1 — ощущение удара (хит-стоп, slow-mo на смерть, числа урона, вспышка, частицы, ползунки)"}}], "edges": [{"from": "boot", "to": "event-bus", "type": "imports", "evidence": [{"file": "project.godot", "symbol": "EventBus=\"*res://scripts/core/event_bus.gd\""}]}, {"from": "boot", "to": "seed-service", "type": "imports", "evidence": [{"file": "project.godot", "symbol": "SeedService=\"*res://scripts/core/seed_service.gd\""}]}, {"from": "boot", "to": "game-state", "type": "imports", "evidence": [{"file": "project.godot", "symbol": "GameState=\"*res://scripts/core/game_state.gd\""}]}, {"from": "boot", "to": "save-manager", "type": "imports", "evidence": [{"file": "project.godot", "symbol": "SaveManager=\"*res://scripts/persistence/save_manager.gd\""}]}, {"from": "boot", "to": "scene-router", "type": "imports", "evidence": [{"file": "project.godot", "symbol": "SceneRouter=\"*res://scripts/core/scene_router.gd\""}]}, {"from": "boot", "to": "main-menu", "type": "imports", "evidence": [{"file": "project.godot", "symbol": "run/main_scene=\"res://scenes/main/main_menu.tscn\""}]}, {"from": "main-menu", "to": "event-bus", "type": "publishes", "evidence": [{"file": "scenes/main/main_menu.gd", "symbol": "EventBus.game_started.emit(0)"}]}, {"from": "hub", "to": "event-bus", "type": "publishes", "evidence": [{"file": "scenes/main/hub_screen.gd", "symbol": "EventBus.combat_requested.emit()"}]}, {"from": "scene-router", "to": "event-bus", "type": "subscribes", "evidence": [{"file": "scripts/core/scene_router.gd", "symbol": "EventBus.game_started.connect(_on_game_started)"}]}, {"from": "save-manager", "to": "event-bus", "type": "subscribes", "evidence": [{"file": "scripts/persistence/save_manager.gd", "symbol": "EventBus.game_started.connect(_on_game_started)"}]}, {"from": "save-manager", "to": "event-bus", "type": "publishes", "evidence": [{"file": "scripts/persistence/save_manager.gd", "symbol": "EventBus.save_completed.emit(slot, ok)"}]}, {"from": "game-state", "to": "seed-service", "type": "calls", "evidence": [{"file": "scripts/core/game_state.gd", "symbol": "SeedService.new_master_seed()"}]}, {"from": "game-state", "to": "state-models", "type": "calls", "evidence": [{"file": "scripts/core/game_state.gd", "symbol": "RunState.new()"}]}, {"from": "save-manager", "to": "game-state", "type": "reads", "evidence": [{"file": "scripts/persistence/save_manager.gd", "symbol": "env.profile = GameState.profile"}]}, {"from": "save-manager", "to": "game-state", "type": "writes", "evidence": [{"file": "scripts/persistence/save_manager.gd", "symbol": "GameState.profile = env.profile"}]}, {"from": "save-manager", "to": "save-schema", "type": "calls", "evidence": [{"file": "scripts/persistence/save_manager.gd", "symbol": "SaveSchema.envelope_to_dict(env)"}]}, {"from": "save-schema", "to": "state-models", "type": "calls", "evidence": [{"file": "scripts/persistence/save_schema.gd", "symbol": "ProfileState.new()"}]}, {"from": "scene-router", "to": "hub", "type": "imports", "evidence": [{"file": "scripts/core/scene_router.gd", "symbol": "HUB_SCENE: String = \"res://scenes/main/hub_screen.tscn\""}]}, {"from": "scene-router", "to": "combat-arena", "type": "imports", "evidence": [{"file": "scripts/core/scene_router.gd", "symbol": "COMBAT_ARENA_SCENE: String = \"res://scenes/combat/combat_arena.tscn\""}]}, {"from": "combat-arena", "to": "seed-service", "type": "calls", "evidence": [{"file": "scenes/combat/combat_arena.gd", "symbol": "SeedService.rng_for(SeedService.combat_seed(master))"}]}, {"from": "combat-arena", "to": "game-state", "type": "reads", "evidence": [{"file": "scenes/combat/combat_arena.gd", "symbol": "GameState.current_run.master_seed if GameState.has_run()"}]}, {"from": "combat-arena", "to": "settings-store", "type": "reads", "evidence": [{"file": "scenes/combat/combat_arena.gd", "symbol": "SettingsStore.get_value(\"combat\", key, DEFAULTS[key])"}]}, {"from": "combat-arena", "to": "settings-store", "type": "writes", "evidence": [{"file": "scenes/combat/combat_arena.gd", "symbol": "SettingsStore.set_value(\"combat\", key, parameters[key])"}]}, {"from": "combat-arena", "to": "enemies", "type": "calls", "evidence": [{"file": "scenes/combat/combat_arena.gd", "symbol": "Pursuer.new()"}]}, {"from": "combat-arena", "to": "combat-fx", "type": "calls", "evidence": [{"file": "scenes/combat/combat_arena.gd", "symbol": "Projectile.new()"}]}, {"from": "combat-arena", "to": "scout", "type": "imports", "evidence": [{"file": "scenes/combat/combat_arena.gd", "symbol": "@onready var scout: Node = $Scout"}]}, {"from": "combat-arena", "to": "tuning-panel", "type": "imports", "evidence": [{"file": "tests/combat_smoke.gd", "symbol": "arena.get_node(\"TuningLayer/TuningPanel\")"}]}, {"from": "enemies", "to": "combat-arena", "type": "calls", "evidence": [{"file": "scenes/combat/enemy_base.gd", "symbol": "arena.notify_enemy_died(self)"}]}, {"from": "enemies", "to": "combat-core", "type": "calls", "evidence": [{"file": "scenes/combat/pursuer.gd", "symbol": "target_health.take_damage(data)"}]}, {"from": "enemies", "to": "combat-fx", "type": "calls", "evidence": [{"file": "scenes/combat/shooter.gd", "symbol": "arena.spawn_projectile(global_position, aim_direction, roundi"}]}, {"from": "combat-core", "to": "combat-arena", "type": "calls", "evidence": [{"file": "scripts/combat/melee_hitbox.gd", "symbol": "arena_node.on_player_hit(area.global_position, damage)"}]}, {"from": "scout", "to": "combat-arena", "type": "calls", "evidence": [{"file": "scenes/combat/scout.gd", "symbol": "arena.get_parameter(\"speed\", 220.0)"}]}, {"from": "scout", "to": "combat-core", "type": "calls", "evidence": [{"file": "scenes/combat/scout.gd", "symbol": "health.begin_invincibility(arena.get_parameter(\"iframes\", 0.18))"}]}, {"from": "combat-fx", "to": "combat-arena", "type": "calls", "evidence": [{"file": "scenes/combat/material_shard.gd", "symbol": "_arena.collect_material(self)"}]}, {"from": "combat-fx", "to": "combat-core", "type": "calls", "evidence": [{"file": "scenes/combat/projectile.gd", "symbol": "area.take_attack(self)"}]}, {"from": "tuning-panel", "to": "combat-arena", "type": "calls", "evidence": [{"file": "scenes/ui/tuning_panel.gd", "symbol": "arena.set_parameter(key, value)"}]}, {"from": "hub", "to": "game-state", "type": "reads", "evidence": [{"file": "scenes/main/hub_screen.gd", "symbol": "GameState.hub.materials"}]}, {"from": "tests", "to": "boot", "type": "reads", "evidence": [{"file": "tests/run_tests.gd", "symbol": "root.get_node_or_null(NodePath(name))"}]}, {"from": "tests", "to": "seed-service", "type": "calls", "evidence": [{"file": "tests/run_tests.gd", "symbol": "SeedService.new_master_seed()"}]}, {"from": "tests", "to": "save-manager", "type": "calls", "evidence": [{"file": "tests/run_tests.gd", "symbol": "SaveManager.save_to_slot(TEST_SLOT)"}]}, {"from": "tests", "to": "save-schema", "type": "calls", "evidence": [{"file": "tests/run_tests.gd", "symbol": "SaveEnvelope.VERSION"}]}, {"from": "tests", "to": "settings-store", "type": "calls", "evidence": [{"file": "tests/run_tests.gd", "symbol": "SettingsStore.set_value(\"combat\", \"dash_iframes\", 0.30)"}]}, {"from": "tests", "to": "combat-arena", "type": "calls", "evidence": [{"file": "tests/combat_smoke.gd", "symbol": "arena._spawn_enemy(&\"Pursuer\", false)"}]}, {"from": "tests", "to": "combat-core", "type": "calls", "evidence": [{"file": "tests/combat_smoke.gd", "symbol": "DamageData.new(25, test_enemy.get_instance_id(), Vector2.ZERO)"}]}, {"from": "tests", "to": "scout", "type": "calls", "evidence": [{"file": "tests/combat_smoke.gd", "symbol": "scout._attack()"}]}, {"from": "tools", "to": "tests", "type": "calls", "evidence": [{"file": "tools/test.cmd", "symbol": "call \"%GODOT%\" --headless --path . res://tests/run_tests.tscn"}]}], "flows": [{"id": "flow-new-game", "title": "Новая игра: меню → хаб (SPEC-01 §3)", "trigger": "main-menu: клик StartButton → EventBus.game_started.emit(0)", "steps": [{"node": "main-menu", "detail": "_on_start_pressed эмитит game_started(0)"}, {"node": "event-bus", "detail": "доставка game_started всем подписчикам"}, {"node": "save-manager", "detail": "_on_game_started(0) → load_or_create(0): слот загружен или создан"}, {"node": "game-state", "detail": "load подменил profile/hub/run (или reset → свежее состояние)"}, {"node": "scene-router", "detail": "_on_game_started → _goto(HUB_SCENE)"}, {"node": "hub", "detail": "хаб-заглушка: Материалы/Нестабильная добыча из GameState.hub"}], "outcome": "Текущая сцена — hub_screen.tscn; состояние слота 0 загружено/создано."}, {"id": "flow-save", "title": "Сейв-пайплайн (SPEC-01 §6, ADR-001/003)", "trigger": "event-bus: save_requested(reason: hub|node_cleared|extraction|death)", "steps": [{"node": "event-bus", "detail": "save_requested → SaveManager._on_save_requested"}, {"node": "save-manager", "detail": "save_to_slot(current_slot)"}, {"node": "game-state", "detail": "чтение profile/hub/current_run для конверта"}, {"node": "save-schema", "detail": "envelope_to_dict(env) — типизированные касты (ADR-003)"}, {"node": "state-models", "detail": "поля Profile/Hub/Run в словарь"}, {"node": "save-manager", "detail": "атомарная запись .tmp → бэкап → rename; emit save_completed(slot, ok)"}], "outcome": "Слот записан атомарно; при перезаписи создан .bak; битый .tmp слот не трогает."}, {"id": "flow-combat", "title": "Бой: арена, волны, дроп (T-03b)", "trigger": "hub: кнопка «Тестовый бой» → EventBus.combat_requested.emit()", "steps": [{"node": "event-bus", "detail": "combat_requested → SceneRouter → combat_arena.tscn"}, {"node": "combat-arena", "detail": "_ready: параметры из settings-store, мастер-сид из game-state"}, {"node": "seed-service", "detail": "combat_seed(master) → rng_for — весь геймплейный RNG"}, {"node": "combat-arena", "detail": "_start_wave: спавн enemies (Pursuer/Swarm/Shooter, элита)"}, {"node": "scout", "detail": "_attack → melee_hitbox.activate (swing-окно)"}, {"node": "combat-core", "detail": "hurtbox.take_attack → health.take_damage (i-frames); отдача → arena.on_player_hit"}, {"node": "combat-arena", "detail": "FX: число урона, частицы, хит-стоп; смерть врага → slow-mo + дроп"}, {"node": "combat-fx", "detail": "MaterialShard притягивается к скауту → collect_material / collect_heal (+10 HP)"}], "outcome": "Волны зачищаются, материалы копятся в HUD; slow-mo, элиты и фаза отчаяния (Блок 3)."}, {"id": "flow-seed", "title": "Сид-контракт (ADR-004)", "trigger": "game-state: begin_run(master_seed) — начало экспедиции", "steps": [{"node": "game-state", "detail": "begin_run: мастер-сид в run_state.master_seed"}, {"node": "seed-service", "detail": "new_master_seed() / normalize(raw) — кап 2^53-1"}, {"node": "seed-service", "detail": "graph_seed/loot_seed/combat_seed — 3 независимых потока"}, {"node": "state-models", "detail": "сохраняется только master_seed, под-сиды не пишутся"}, {"node": "combat-arena", "detail": "rng_for(combat_seed(master)) — детерминизм боя и дропа"}], "outcome": "Тот же мастер-сид → тот же бой/дроп/граф; сид переживает JSON-роундтрип."}, {"id": "flow-shooter", "title": "Дальний бой стрелка (T-03b Блок 3)", "trigger": "enemies: Shooter FSM → State.FIRE (телеграф 0.6с виден заранее)", "steps": [{"node": "enemies", "detail": "Shooter: держит дистанцию ~180px, aim_direction"}, {"node": "enemies", "detail": "FIRE: arena.spawn_projectile(origin, dir, amount, source_id)"}, {"node": "combat-arena", "detail": "spawn_projectile → Projectile.setup + add_child"}, {"node": "combat-fx", "detail": "Projectile летит, collision_mask = Player (слой 2)"}, {"node": "combat-core", "detail": "Hurtbox скаута take_attack(projectile) → HealthComponent.take_damage (RANGED)"}, {"node": "combat-fx", "detail": "on_projectile_hit → число урона + частицы + тряска (в атрибуции source_id)"}], "outcome": "Скаут получает дальний урон с фидбеком; атрибуция урона — стрелок."}], "commits": [{"hash": "662bc67", "date": "2026-08-04", "subject": "docs: журнал — финал сессии T-03b (билд пересобран, коммиты запушены, ожидается гейт владельца)", "files": 1, "modules": []}, {"hash": "99bcc67", "date": "2026-08-04", "subject": "docs: воркфлоу под rclone-зеркало — VPS только файловое зеркало, Godot и тесты на Windows", "files": 3, "modules": []}, {"hash": "dc2cc4d", "date": "2026-08-04", "subject": "fix(combat): T-03b по ревью — slow-mo не обрезается на переходе волны, source_id снаряда, частицы на попадание снаряда", "files": 2, "modules": ["combat-arena", "enemies"]}, {"hash": "4300c2a", "date": "2026-08-04", "subject": "feat(combat): T-03b блок 3 — разнообразие (Рой, Стрелок со снарядом, волны, элита, фаза отчаяния)", "files": 15, "modules": ["combat-arena", "enemies", "combat-fx", "tuning-panel", "combat-core", "tests"]}, {"hash": "ed264c7", "date": "2026-08-04", "subject": "feat(combat): T-03b блок 2 — награда за бой (дроп осколков, HUD Материалы, 15% лечение, сидированный RNG)", "files": 7, "modules": ["combat-arena", "combat-fx", "tests"]}, {"hash": "f1f8208", "date": "2026-08-04", "subject": "feat(combat): T-03b блок 1 — ощущение удара (хит-стоп, slow-mo на смерть, числа урона, вспышка, частицы, ползунки)", "files": 13, "modules": ["combat-arena", "combat-fx", "enemies", "tuning-panel", "combat-core", "tests", "tools"]}, {"hash": "690c04b", "date": "2026-08-04", "subject": "docs: T-03b правки по рецензии (сигнатура emit_feedback, slow-mo vs hit-stop, скоупинг RNG, ассерт ползунков, волны)", "files": 2, "modules": []}, {"hash": "cdf9d64", "date": "2026-08-03", "subject": "docs: чистка документации по итогам аудита (README, статусы ADR-003/004/005, stale-ссылка)", "files": 6, "modules": ["tests"]}, {"hash": "f8c755c", "date": "2026-08-03", "subject": "docs: T-03b финал по итогам 2 раундов ревью (независимость блоков, сессионный счётчик, сигнатура emit_feedback)", "files": 2, "modules": []}, {"hash": "eadb929", "date": "2026-08-03", "subject": "docs: T-03b ужесточён по итогам ревью (сидированный RNG, тесты без хардкода узлов, телеграф фазы отчаяния, объективные критерии)", "files": 2, "modules": []}, {"hash": "d826ecb", "date": "2026-08-03", "subject": "docs: ревью T-03b — факты по коду, команды проверки, решения владельца по числам и объёму", "files": 2, "modules": []}, {"hash": "3daf7ba", "date": "2026-08-03", "subject": "docs: T-03b доработка боя по итогам гейта (однообразие, награда, ощущение удара), T-04 заблокирована", "files": 2, "modules": []}, {"hash": "b19e57f", "date": "2026-08-03", "subject": "docs: единый журнал прототипа вместо отчётов, скиллы - рекомендация, техдолг в план T-04", "files": 8, "modules": []}, {"hash": "3b03d9e", "date": "2026-08-03", "subject": "docs: обновлённый handoff T-03 (хотфикс, уроки, статус)", "files": 2, "modules": []}, {"hash": "1739e0d", "date": "2026-08-03", "subject": "fix: враг стабильно умирает с 3 ударов (мели-досягаемость, видимая смерть, живой слайдер HP скаута) + регресс-тест", "files": 8, "modules": ["combat-arena", "enemies", "scout", "combat-core", "tests"]}, {"hash": "dbbed37", "date": "2026-08-03", "subject": "docs: обязательные уроки T-03 (LESSONS-T-03.md + ссылка в AGENTS.md)", "files": 2, "modules": []}, {"hash": "939669a", "date": "2026-08-03", "subject": "docs: handoff T-03", "files": 1, "modules": []}, {"hash": "5f545a7", "date": "2026-08-03", "subject": "T-03: бой и панель тюнинга (скаут, FSM-враг, game feel, F1-ползунки)", "files": 26, "modules": ["combat-arena", "enemies", "scout", "hub", "tuning-panel", "combat-core", "event-bus", "scene-router", "tests"]}, {"hash": "5fd8de7", "date": "2026-08-02", "subject": "docs: record Windows T-02 verification", "files": 1, "modules": []}, {"hash": "3dfa9ca", "date": "2026-08-02", "subject": "docs: set Windows-only development handoff", "files": 6, "modules": ["game-state", "save-manager", "tests"]}, {"hash": "e5f5e49", "date": "2026-08-02", "subject": "feat: implement T-02 skeleton and save pipeline", "files": 37, "modules": ["boot", "hub", "main-menu", "event-bus", "game-state", "state-models", "scene-router", "seed-service", "save-schema", "save-manager", "settings-store", "tests", "tools"]}, {"hash": "663bf58", "date": "2026-08-02", "subject": "docs: sync T-01 answers with design supplement and specs (Собиратель → Phase 2)", "files": 4, "modules": []}, {"hash": "4e6c6db", "date": "2026-08-02", "subject": "docs: T-01 research answers for 14 design questions (prototype v0.1)", "files": 2, "modules": []}, {"hash": "5704bbd", "date": "2026-08-02", "subject": "docs: mark soft dependency edges (02, 05) in ticket tracker", "files": 1, "modules": []}, {"hash": "089e053", "date": "2026-08-02", "subject": "docs: link plan to local ticket tracker (9 tickets, frontier rules)", "files": 1, "modules": []}, {"hash": "4da6c75", "date": "2026-08-02", "subject": "chore: ignore local .scratch ticket area", "files": 1, "modules": []}, {"hash": "4f30e6c", "date": "2026-08-02", "subject": "docs: add DeepSeek prototype plan v0.1 (branch прототип-дипсик)", "files": 1, "modules": []}, {"hash": "35ec610", "date": "2026-08-01", "subject": "docs: add owner design-question register", "files": 2, "modules": []}, {"hash": "e6c91fe", "date": "2026-08-01", "subject": "docs: add Phase 1 specs and initial Godot import sidecars", "files": 4, "modules": []}, {"hash": "e8b2024", "date": "2026-07-31", "subject": "chore: prepare Windows Godot environment", "files": 4, "modules": []}, {"hash": "7d11685", "date": "2026-07-31", "subject": "docs: enrich Godot skills with engine edge cases (autoload naming, JSON float cast, 53-bit seed limit)", "files": 4, "modules": []}, {"hash": "737eff9", "date": "2026-07-31", "subject": "merge: pull request #3 (3 engine-level contracts + gitignore fix)", "files": 0, "modules": []}, {"hash": "fbfc97d", "date": "2026-07-31", "subject": "merge: pull request #2 (Phase 1 readiness audit & docs fix)", "files": 0, "modules": []}, {"hash": "1b49640", "date": "2026-07-31", "subject": "docs: three engine-level contracts verified against Godot source", "files": 6, "modules": []}, {"hash": "b65c8b1", "date": "2026-07-31", "subject": "docs+fix: Phase 1 readiness audit and contradiction resolution", "files": 12, "modules": ["boot", "main-menu"]}, {"hash": "d16f144", "date": "2026-07-31", "subject": "docs: add negative scope rules to CONTEXT.md", "files": 1, "modules": []}, {"hash": "2f5a5f3", "date": "2026-07-31", "subject": "refactor: purge 23 non-relevant genre skills, keep 2.5D graphics reserve", "files": 364, "modules": []}, {"hash": "4440bc1", "date": "2026-07-31", "subject": "feat: expand to full 97 GD-Agentic-Skills collection in .agents/skills", "files": 2015, "modules": []}, {"hash": "0a7070b", "date": "2026-07-31", "subject": "feat: add godot-mcp config, setup skill, and GDScript agentic skills", "files": 309, "modules": []}, {"hash": "1b88ba4", "date": "2026-07-31", "subject": "docs: add design & production research supplements to docs/research (#1)", "files": 4, "modules": []}]};
+/* ================= colors ================= */
+const NODE_COLORS = {entry:"#a78bfa",core:"#60a5fa",state:"#2dd4bf",persistence:"#fbbf24",
+  combat:"#f87171",scene:"#4ade80",ui:"#f472b6",test:"#94a3b8",tooling:"#22d3ee"};
+const NODE_LABELS = {entry:"Вход",core:"Ядро",state:"Состояние",persistence:"Персистентность",
+  combat:"Бой",scene:"Сцена",ui:"UI",test:"Тест",tooling:"Инструменты"};
+const EDGE_COLORS = {imports:"#8b9cb8",calls:"#60a5fa",reads:"#fbbf24",writes:"#f87171",
+  publishes:"#c084fc",subscribes:"#34d399"};
+const EDGE_LABELS = {imports:"imports (загрузка ресурса)",calls:"calls (вызов)",
+  reads:"reads (чтение данных)",writes:"writes (запись данных)",
+  publishes:"publishes (эмит события)",subscribes:"subscribes (подписка)"};
+const GROUPS = [
+  {name:"Ядро и вход", nodes:["boot","event-bus","seed-service","game-state","scene-router"]},
+  {name:"Состояние и персистентность", nodes:["state-models","save-manager","save-schema","settings-store"]},
+  {name:"Боевой рантайм (T-03b)", nodes:["combat-arena","scout","enemies","combat-core","combat-fx"]},
+  {name:"Экраны и UI", nodes:["main-menu","hub","tuning-panel"]},
+  {name:"Качество и сборка", nodes:["tests","tools"]},
+];
+/* ================= state ================= */
+const N = new Map(DATA.nodes.map(n=>[n.id,n]));
+const E = DATA.edges;
+const F = DATA.flows;
+const svg = document.getElementById("svg");
+let selNode=null, selFlow=null, selCommit=null;
+let searchQ="";
+const nodeFilter=new Set(Object.keys(NODE_COLORS));
+const edgeFilter=new Set(Object.keys(EDGE_COLORS));
+let pos=new Map(), view={x:0,y:0,k:1};
+let draggingNode=null, panning=false, panStart=null;
+
+/* ================= deterministic rng ================= */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+
+/* ================= layout (layered init + force) ================= */
+function layout(){
+  const rnd=mulberry32(20260806);
+  const byLayer=new Map();
+  for(const n of DATA.nodes){ if(!byLayer.has(n.layer))byLayer.set(n.layer,[]); byLayer.get(n.layer).push(n.id);}
+  const layers=[...byLayer.keys()].sort((a,b)=>a-b);
+  let maxW=0;
+  layers.forEach((L,li)=>{
+    const ids=byLayer.get(L);
+    ids.forEach((id,i)=>{
+      pos.set(id,{x:li*260+rnd()*40-20, y:i*120-(ids.length-1)*60+rnd()*30-15});
+    });
+    maxW=Math.max(maxW,ids.length);
+  });
+  // force simulation: repulsion + springs + gentle layer pull
+  const ids=DATA.nodes.map(n=>n.id);
+  const K_SPRING=0.06, REST=150, REP=5200, GRAV=0.0012;
+  for(let it=0;it<420;it++){
+    const forces=new Map(ids.map(id=>[id,{x:0,y:0}]));
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+      const a=pos.get(ids[i]),b=pos.get(ids[j]);
+      let dx=a.x-b.x, dy=a.y-b.y;
+      const d2=Math.max(dx*dx+dy*dy,900);
+      const d=Math.sqrt(d2);
+      dx/=d; dy/=d;
+      const f=REP/d2;
+      forces.get(ids[i]).x+=dx*f; forces.get(ids[i]).y+=dy*f;
+      forces.get(ids[j]).x-=dx*f; forces.get(ids[j]).y-=dy*f;
+    }
+    for(const e of E){
+      const a=pos.get(e.from),b=pos.get(e.to); if(!a||!b)continue;
+      let dx=b.x-a.x, dy=b.y-a.y; const d=Math.max(Math.sqrt(dx*dx+dy*dy),1);
+      const f=K_SPRING*(d-REST);
+      forces.get(e.from).x+=dx/d*f; forces.get(e.from).y+=dy/d*f;
+      forces.get(e.to).x-=dx/d*f;   forces.get(e.to).y-=dy/d*f;
+    }
+    // layer pull: keep columns roughly aligned
+    for(const n of DATA.nodes){
+      const p=pos.get(n.id);
+      const targetX=n.layer*260;
+      forces.get(n.id).x+=(targetX-p.x)*0.012;
+      forces.get(n.id).y+=(0-p.y)*GRAV;
+    }
+    for(const id of ids){
+      const p=pos.get(id), f=forces.get(id);
+      p.x+=Math.max(-3,Math.min(3,f.x)); p.y+=Math.max(-3,Math.min(3,f.y));
+    }
+  }
+  // normalize to 0..1000 x, 0..600 y
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(const p of pos.values()){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
+  const sx=980/(maxX-minX||1), sy=560/(maxY-minY||1), s=Math.min(sx,sy)*0.92;
+  const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
+  for(const id of ids){const p=pos.get(id); p.x=490+(p.x-cx)*s; p.y=300+(p.y-cy)*s;}
+}
+
+/* ================= geometry ================= */
+const NW=190, NH=58;
+function nodePos(id){const p=pos.get(id);return {x:p.x,y:p.y};}
+function edgePath(e){
+  const a=pos.get(e.from),b=pos.get(e.to);
+  const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+  let dx=b.x-a.x, dy=b.y-a.y; const d=Math.max(Math.sqrt(dx*dx+dy*dy),1);
+  dx/=d; dy/=d;
+  const off=(e.from<e.to?1:-1)*Math.min(46, Math.max(18, d*0.12));
+  const cx=mx-dy*off, cy=my+dx*off;
+  return `M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}`;
+}
+
+/* ================= render ================= */
+function build(){
+  svg.innerHTML="";
+  const defs=document.createElementNS(ns,"defs");
+  for(const t of Object.keys(EDGE_COLORS)){
+    const m=document.createElementNS(ns,"marker");
+    m.setAttribute("id","arr-"+t); m.setAttribute("viewBox","0 0 10 10");
+    m.setAttribute("refX","9"); m.setAttribute("refY","5"); m.setAttribute("markerWidth","7");
+    m.setAttribute("markerHeight","7"); m.setAttribute("orient","auto-start-reverse");
+    const p=document.createElementNS(ns,"path");
+    p.setAttribute("d","M0,0 L10,5 L0,10 z"); p.setAttribute("fill",EDGE_COLORS[t]);
+    m.appendChild(p); defs.appendChild(m);
+  }
+  svg.appendChild(defs);
+  svg._gBounds=document.createElementNS(ns,"g"); svg.appendChild(svg._gBounds);
+  svg._gEdges=document.createElementNS(ns,"g"); svg.appendChild(svg._gEdges);
+  svg._gNodes=document.createElementNS(ns,"g"); svg.appendChild(svg._gNodes);
+}
+const ns="http://www.w3.org/2000/svg";
+
+function redraw(){
+  // clear dynamic layers
+  svg._gEdges.textContent="";
+  svg._gNodes.textContent="";
+  svg._gBounds.textContent="";
+  /* boundaries (system groups) */
+  const rects=[];
+  for(const g of GROUPS){
+    let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity,any=false;
+    for(const id of g.nodes){const p=pos.get(id);if(!p)continue;any=true;
+      x1=Math.min(x1,p.x-16);y1=Math.min(y1,p.y-16);x2=Math.max(x2,p.x+NW+16);y2=Math.max(y2,p.y+NH+16);}
+    if(any)rects.push({g,x1,y1,x2,y2});
+  }
+  const bounds=document.createElementNS(ns,"g");
+  for(const r of rects){
+    const rc=document.createElementNS(ns,"rect");
+    rc.setAttribute("x",r.x1);rc.setAttribute("y",r.y1-14);
+    rc.setAttribute("width",r.x2-r.x1);rc.setAttribute("height",r.y2-r.y1+14);
+    rc.setAttribute("rx",14);rc.setAttribute("class","boundary");
+    bounds.appendChild(rc);
+    const lb=document.createElementNS(ns,"text");
+    lb.setAttribute("x",r.x1+10);lb.setAttribute("y",r.y1-2);lb.setAttribute("class","boundary-label");
+    lb.textContent=r.g.name;bounds.appendChild(lb);
+  }
+  svg._gBounds.appendChild(bounds);
+
+  /* edges */
+  const rel=related();
+  for(const e of E){
+    if(!edgeFilter.has(e.type))continue;
+    const a=pos.get(e.from),b=pos.get(e.to); if(!a||!b)continue;
+    const path=document.createElementNS(ns,"path");
+    path.setAttribute("d",edgePath(e));
+    path.setAttribute("stroke",EDGE_COLORS[e.type]);
+    path.setAttribute("marker-end","url(#arr-"+e.type+")");
+    path.setAttribute("stroke-width",rel.edge(e)?2.6:1.1);
+    path.setAttribute("opacity",rel.edge(e)?(rel.strong?1:0.55):0.12);
+    path.setAttribute("class","edge");
+    path.dataset.from=e.from; path.dataset.to=e.to;
+    svg._gEdges.appendChild(path);
+  }
+  /* nodes */
+  for(const n of DATA.nodes){
+    if(!nodeFilter.has(n.type))continue;
+    const p=pos.get(n.id);
+    const g=document.createElementNS(ns,"g");
+    g.setAttribute("class","node-group");
+    g.dataset.id=n.id;
+    g.setAttribute("transform",`translate(${p.x},${p.y})`);
+    const col=NODE_COLORS[n.type];
+    const r=document.createElementNS(ns,"rect");
+    r.setAttribute("x",-NW/2);r.setAttribute("y",-NH/2);r.setAttribute("width",NW);r.setAttribute("height",NH);
+    r.setAttribute("rx",10);
+    r.setAttribute("fill","#101b31");
+    r.setAttribute("stroke",col);
+    r.setAttribute("stroke-width",rel.node(n.id)?2.4:1.2);
+    r.setAttribute("opacity",rel.node(n.id)?1:0.22);
+    r.setAttribute("class","node-box");
+    g.appendChild(r);
+    const pill=document.createElementNS(ns,"rect");
+    const tlabel=NODE_LABELS[n.type];
+    pill.setAttribute("x",-NW/2+6);pill.setAttribute("y",-NH/2+6);pill.setAttribute("width",Math.max(34,tlabel.length*6.4+12));pill.setAttribute("height",14);
+    pill.setAttribute("rx",7);pill.setAttribute("fill",col+"33");
+    g.appendChild(pill);
+    const t=document.createElementNS(ns,"text");
+    t.setAttribute("x",-NW/2+6+8);t.setAttribute("y",-NH/2+6+11);t.setAttribute("class","node-sub");
+    t.setAttribute("fill",col);t.textContent=tlabel;
+    g.appendChild(t);
+    const name=document.createElementNS(ns,"text");
+    name.setAttribute("x",0);name.setAttribute("y",2);
+    name.setAttribute("class","node-label");name.setAttribute("text-anchor","middle");
+    name.textContent=n.id;
+    g.appendChild(name);
+    const sub=document.createElementNS(ns,"text");
+    sub.setAttribute("x",0);sub.setAttribute("y",19);
+    sub.setAttribute("class","node-sub");sub.setAttribute("text-anchor","middle");
+    sub.textContent=shortRole(n);
+    g.appendChild(sub);
+    // search highlight
+    if(searchQ && matches(n)){g.setAttribute("opacity","1");}
+    svg._gNodes.appendChild(g);
+  }
+}
+
+function matches(n){
+  const q=searchQ.toLowerCase();
+  return n.id.toLowerCase().includes(q)||n.role.toLowerCase().includes(q)||
+    (n.path||[]).join(" ").toLowerCase().includes(q)||n.entrypoints.join(" ").toLowerCase().includes(q);
+}
+function shortRole(n){return n.path[0].split("/").pop().replace(/[.](gd|tscn|cmd)$/,"");}
+
+/* highlight relation set */
+function related(){
+  const active=selFlow||selCommit||selNode;
+  const strong=selFlow?true:false;
+  const nodeSet=new Set();
+  const edgeSet=new Set();
+  if(selCommit){
+    for(const mid of selCommit.modules)nodeSet.add(mid);
+    for(const e of E){if(nodeSet.has(e.from)&&nodeSet.has(e.to))edgeSet.add(e);}
+  }else if(selFlow){
+    for(const s of selFlow.steps)nodeSet.add(s.node);
+    for(const e of E){if(nodeSet.has(e.from)&&nodeSet.has(e.to))edgeSet.add(e);}
+  }else if(selNode){
+    nodeSet.add(selNode);
+    const up=new Set(),down=new Set();
+    for(const e of E){
+      if(e.to===selNode)up.add(e.from);
+      if(e.from===selNode)down.add(e.to);
+    }
+    for(const u of up)nodeSet.add(u);
+    for(const d of down)nodeSet.add(d);
+    for(const n of DATA.nodes)if(n.type==="test")nodeSet.add(n.id);
+    for(const e of E){
+      if(nodeSet.has(e.from)&&nodeSet.has(e.to))edgeSet.add(e);
+      else if(e.to===selNode&&nodeSet.has(e.from))edgeSet.add(e);
+      else if(e.from===selNode&&nodeSet.has(e.to))edgeSet.add(e);
+    }
+  }else if(searchQ){
+    for(const n of DATA.nodes)if(matches(n))nodeSet.add(n.id);
+    for(const e of E){if(nodeSet.has(e.from)&&nodeSet.has(e.to))edgeSet.add(e);}
+  }
+  return {node:id=>nodeSet.size===0||nodeSet.has(id),
+          edge:e=>edgeSet.size===0||edgeSet.has(e),strong};
+}
+
+/* ================= sidebar ================= */
+function buildSidebar(){
+  const ln=document.getElementById("leg-nodes");
+  ln.innerHTML="";
+  for(const t of Object.keys(NODE_COLORS)){
+    ln.insertAdjacentHTML("beforeend",`<div class="leg-row"><span class="sw" style="background:${NODE_COLORS[t]}"></span>${NODE_LABELS[t]}</div>`);
+  }
+  const le=document.getElementById("leg-edges");
+  le.innerHTML="";
+  for(const t of Object.keys(EDGE_COLORS)){
+    le.insertAdjacentHTML("beforeend",`<div class="leg-row"><span class="sw line" style="background:${EDGE_COLORS[t]}"></span>${EDGE_LABELS[t]}</div>`);
+  }
+  const fl=document.getElementById("flow-list");
+  fl.innerHTML="";
+  document.getElementById("flow-count").textContent="("+F.length+")";
+  F.forEach((flow,i)=>{
+    const b=document.createElement("button");
+    b.className="flow";
+    b.innerHTML=`<span class="fid">${String(i+1).padStart(2,"0")} · ${flow.steps.length} шагов</span><br>${flow.title}`;
+    b.onclick=()=>{selectFlow(flow.id===selFlow?.id?null:flow.id);};
+    fl.appendChild(b);
+  });
+}
+function selectFlow(id){
+  selFlow=F.find(f=>f.id===id)||null;
+  selNode=null;selCommit=null;searchQ="";document.getElementById("search").value="";
+  document.querySelectorAll("#flows .flow").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll("#commit-list .cmm").forEach(b=>b.classList.remove("active"));
+  if(selFlow){
+    const b=[...document.querySelectorAll("#flows .flow")].find(x=>x.textContent.includes(selFlow.title));
+    if(b)b.classList.add("active");
+    renderDetails(selFlow,null);
+  }else{renderDetails(null,null);}
+  redraw();
+}
+function flowsOf(nodeId){
+  return F.filter(f=>f.steps.some(s=>s.node===nodeId)).map(f=>f.title);
+}
+function renderDetails(obj,node){
+  const body=document.getElementById("detail-body");
+  if(selCommit){
+    const c=selCommit;
+    const noMods='<li><span style="color:#7e93ad">вне скоупа карты (документация/скиллы)</span></li>';
+    body.innerHTML=`<div class="dd"><b>Коммит</b><code>${c.hash}</code> · ${c.date}</div>`+
+      `<div class="dd"><b>Тема</b>${c.subject}</div>`+
+      `<div class="dd"><b>Файлов в коммите</b>${c.files}</div>`+
+      `<div class="dd"><b>Затронутые модули карты</b><ul>${c.modules.length?c.modules.map(m=>`<li><code>${m}</code></li>`).join(""):noMods}</ul></div>`;
+    return;
+  }
+  if(!obj&&!node){body.innerHTML='<div class="hint">Кликните по модулю на карте или по потоку в списке.</div>';return;}
+  if(obj&&obj.trigger!==undefined){ /* flow */
+    body.innerHTML=`<div class="dd"><b>Поток</b>${obj.title}</div>`+
+      `<div class="dd"><b>Триггер</b><code>${obj.trigger}</code></div>`+
+      `<div class="dd"><b>Шаги</b><ul>${obj.steps.map(s=>`<li><b style="color:#9fe8e0">${s.node}</b> — ${s.detail}</li>`).join("")}</ul></div>`+
+      `<div class="dd"><b>Итог</b>${obj.outcome}</div>`;
+    return;
+  }
+  const n=obj||node;
+  const lc=n.last_commit?`<div class="dd"><b>Последний коммит</b><code>${n.last_commit.hash}</code> · ${n.last_commit.date}<br>${n.last_commit.subject}</div>`
+                      :`<div class="dd"><b>Последний коммит</b><span style="color:#7e93ad">не найден в последних 40 (older)</span></div>`;
+  body.innerHTML=`<div class="dd"><b>Модуль</b><code>${n.id}</code> <span style="color:${NODE_COLORS[n.type]}">· ${NODE_LABELS[n.type]}</span></div>`+
+    `<div class="dd"><b>Роль</b>${n.role}</div>`+
+    `<div class="dd"><b>Пути</b><code>${n.path.join("</code>, <code>")}</code></div>`+
+    `<div class="dd"><b>Точки входа</b><ul>${n.entrypoints.map(e=>`<li><code>${e}</code></li>`).join("")}</ul></div>`+
+    `<div class="dd"><b>Тесты</b><ul>${n.tests.map(t=>`<li>${t}</li>`).join("")}</ul></div>`+
+    `<div class="dd"><b>Ограничения</b><ul>${n.constraints.map(c=>`<li>${c}</li>`).join("")}</ul></div>`+
+    `<div class="dd"><b>Потоки</b><ul>${flowsOf(n.id).map(t=>`<li>${t}</li>`).join("")||"<li>—</li>"}</ul></div>`+lc+
+    `<div class="dd"><b>Свидетельство (evidence)</b><ul>${n.evidence.map(ev=>`<li><code>${ev.file}</code>: ${ev.symbol}</li>`).join("")}</ul></div>`;
+}
+
+/* ================= view / zoom / pan ================= */
+function applyView(){
+  svg.setAttribute("viewBox",`${view.x} ${view.y} ${1000/view.k} ${600/view.k}`);
+}
+function fitView(){
+  view={x:0,y:0,k:1};applyView();
+}
+svg.addEventListener("wheel",ev=>{
+  ev.preventDefault();
+  const rect=svg.getBoundingClientRect();
+  const mx=(ev.clientX-rect.left)/rect.width*1000, my=(ev.clientY-rect.top)/rect.height*600;
+  const factor=ev.deltaY<0?1.15:1/1.15;
+  const k2=Math.min(6,Math.max(0.4,view.k*factor));
+  view.x=mx-(mx-view.x)*k2/view.k; view.y=my-(my-view.y)*k2/view.k; view.k=k2;
+  applyView();
+},{passive:false});
+svg.addEventListener("mousedown",ev=>{
+  const t=ev.target.closest(".node-group");
+  if(t){draggingNode=t.dataset.id;return;}
+  panning=true;panStart={x:ev.clientX,y:ev.clientY,vx:view.x,vy:view.y};
+  svg.classList.add("dragging");
+});
+window.addEventListener("mousemove",ev=>{
+  if(draggingNode){
+    const rect=svg.getBoundingClientRect();
+    const dx=(ev.clientX-rect.left)/rect.width*1000/view.k - view.x/view.k - 490/view.k;
+    const dy=(ev.clientY-rect.top)/rect.height*600/view.k - view.y/view.k - 300/view.k;
+    const p=pos.get(draggingNode);
+    const curX=p.x-490, curY=p.y-300;
+    p.x=curX + dx; p.y=curY + dy;
+    redraw();
+  }else if(panning&&panStart){
+    const rect=svg.getBoundingClientRect();
+    view.x=panStart.vx-(ev.clientX-panStart.x)/rect.width*1000/view.k;
+    view.y=panStart.vy-(ev.clientY-panStart.y)/rect.height*600/view.k;
+    applyView();
+  }
+});
+window.addEventListener("mouseup",()=>{draggingNode=null;panning=false;svg.classList.remove("dragging");});
+document.getElementById("z-in").onclick=()=>{view.k=Math.min(6,view.k*1.3);applyView();};
+document.getElementById("z-out").onclick=()=>{view.k=Math.max(0.4,view.k/1.3);applyView();};
+document.getElementById("z-fit").onclick=fitView;
+svg.addEventListener("click",ev=>{
+  const t=ev.target.closest(".node-group");
+  if(t){
+    const id=t.dataset.id;
+    if(draggingNode)return;
+    selectNode(id===selNode?id:null);
+  }else if(!panning){
+    selectNode(null);selectFlow(null);
+  }
+});
+function buildCommits(){
+  const list=document.getElementById("commit-list");
+  list.innerHTML="";
+  document.getElementById("commit-count").textContent=DATA.commits.length;
+  for(const c of DATA.commits){
+    const b=document.createElement("button");
+    b.className="cmm";
+    b.innerHTML=`<span class="ch">${c.hash}</span> <span class="dt">${c.date}</span> — ${c.subject}<div class="mds">`+
+      (c.modules.length?c.modules.map(m=>`<span class="md" style="border-left:3px solid ${NODE_COLORS[N.get(m)?.type||"core"]}">${m}</span>`).join(""):`<span class="md off">вне скоупа</span>`)+`</div>`;
+    b.onclick=()=>{selectCommit(c.hash===selCommit?.hash?null:c);};
+    list.appendChild(b);
+  }
+}
+function selectCommit(c){
+  selCommit=c;
+  selNode=null;selFlow=null;
+  document.querySelectorAll("#flows .flow").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll("#commit-list .cmm").forEach(b=>b.classList.remove("active"));
+  if(selCommit){const el=[...document.querySelectorAll("#commit-list .cmm")].find(x=>x.textContent.startsWith(selCommit.hash));if(el)el.classList.add("active");}
+  renderDetails(null,null);
+  redraw();
+}
+function selectNode(id){
+  selNode=id?N.get(id):null;
+  if(selNode){selFlow=null;selCommit=null;}
+  document.querySelectorAll("#flows .flow").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll("#commit-list .cmm").forEach(b=>b.classList.remove("active"));
+  renderDetails(selNode?null:null,selNode);
+  if(!selNode)renderDetails(null,null);
+  redraw();
+}
+
+/* ================= search & filters ================= */
+document.getElementById("search").addEventListener("input",ev=>{
+  searchQ=ev.target.value.trim();
+  if(searchQ){selNode=null;selFlow=null;selCommit=null;document.querySelectorAll("#flows .flow").forEach(b=>b.classList.remove("active"));document.querySelectorAll("#commit-list .cmm").forEach(b=>b.classList.remove("active"));}
+  redraw();
+});
+function buildFilters(){
+  const box=document.getElementById("filters");
+  box.innerHTML="";
+  const addChip=(label,set,colors)=>{
+    const c=document.createElement("label");
+    c.className="chip";
+    c.innerHTML=`<input type="checkbox" checked>${label}`;
+    c.querySelector("input").addEventListener("change",ev=>{
+      if(ev.target.checked)set.add(label);else set.delete(label);
+      c.classList.toggle("off",!ev.target.checked);
+      redraw();
+    });
+    box.appendChild(c);
+  };
+  for(const t of Object.keys(NODE_COLORS))addChip(NODE_LABELS[t],nodeFilter,t);
+  const sep=document.createElement("span");sep.style.opacity=".35";sep.textContent="·";box.appendChild(sep);
+  for(const t of Object.keys(EDGE_COLORS))addChip(t,edgeFilter,t);
+}
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){selectNode(null);selectFlow(null);searchQ="";document.getElementById("search").value="";redraw();}});
+
+/* ================= init ================= */
+document.getElementById("meta-repo").textContent=DATA.scope?`${REPO_TITLE()} · ${DATA.generated_from_commit}`:"";
+function REPO_TITLE(){return "Порог Света (Threshold of Light) — Godot 4.7 prototype";}
+document.getElementById("meta-time").textContent=DATA.generated_at.replace("T"," ").replace("+00:00"," UTC");
+document.getElementById("meta-commit").textContent=DATA.generated_from_commit.slice(0,7);
+document.getElementById("meta-branch").textContent=DATA.branch;
+document.getElementById("meta-dirty-dot").className="dot "+(DATA.working_tree_dirty?"dirty":"clean");
+document.getElementById("meta-dirty-txt").textContent=DATA.working_tree_dirty?"есть незакоммиченные":"чисто";
+
+layout();build();buildSidebar();buildCommits();buildFilters();redraw();fitView();
+</script>
+</body>
+</html>

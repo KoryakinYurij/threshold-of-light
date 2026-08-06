@@ -1,0 +1,34 @@
+{
+  "current_commit": "662bc6765f543cbcafa25d275751c467e417ea35",
+  "branch": "прототип-дипсик",
+  "working_tree_has_uncommitted_changes": true,
+  "generated_at": "2026-08-06T02:38:37+00:00",
+  "scanned_scope": [
+    "assets",
+    "docs",
+    "scenes",
+    "scripts",
+    "tests",
+    "tools",
+    "root-config"
+  ],
+  "excluded_directories": [
+    "docs/codemap",
+    ".agents",
+    ".godot",
+    ".kilo",
+    ".rclone-cache",
+    "build",
+    "exports"
+  ],
+  "fingerprint_algorithm": "sha256 over sorted list of (relative_path + b'\\x00' + raw_file_bytes + b'\\x00') for every in-scope file in the working-tree mirror (tracked + untracked); docs/codemap excluded from docs/ module",
+  "module_fingerprints": {
+    "assets": "4c2d63528f250f6648b34c057d2bba9b1c409c02317b4fdf1548cf0023321dd6",
+    "docs": "be1a0f64728357dc6507c2be85dbf051cf037fdb2cfc85955c95bc081f60fbc3",
+    "scenes": "2d0227c414be974bb89a836705d713a571e0de62c8e2d2146d2ca1b733bfe001",
+    "scripts": "d434208187d30db015635ed6fba65e302ed3cff176261032415dca42b414eb7b",
+    "tests": "43321d17b0e74c379695bee37ebf6980bf9a7541e492109f70db9d09142fa686",
+    "tools": "2ea6c54a9a1de8d8f931fe08306c5a51e199b2e6a462a4080084591997490a2f",
+    "root-config": "95e0f186f51d7efd2c7cd70aa51d2114ed304b53d54c05230039ae4092b5fdda"
+  }
+}
