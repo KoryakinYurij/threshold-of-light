@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-08-06T02:38:37+00:00",
-  "generated_from_commit": "662bc6765f543cbcafa25d275751c467e417ea35",
+  "generated_at": "2026-08-06T03:46:10+00:00",
+  "generated_from_commit": "8ebfdb208b604046ae5467387c8be1b8f1a01a51",
   "branch": "прототип-дипсик",
-  "working_tree_dirty": true,
+  "working_tree_dirty": false,
   "scope": [
     "assets",
     "docs",
@@ -1345,6 +1345,20 @@
     }
   ],
   "commits": [
+    {
+      "hash": "8ebfdb2",
+      "date": "2026-08-06",
+      "subject": "docs: накопившиеся правки — ADR-006..009, open-source-references-supplement, обновления спеки",
+      "files": 19,
+      "modules": []
+    },
+    {
+      "hash": "fd9590d",
+      "date": "2026-08-06",
+      "subject": "docs(codemap): интерактивная карта кодовой базы (html/json/lock), генерируется от 662bc67",
+      "files": 3,
+      "modules": []
+    },
     {
       "hash": "662bc67",
       "date": "2026-08-04",
