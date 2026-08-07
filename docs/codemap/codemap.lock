@@ -1,8 +1,8 @@
 {
-  "current_commit": "341297536dd17d91363132a569a57c3ddaca6f82",
+  "current_commit": "5add8ac4ccf68ab34efce67d69d1c28f290f46d5",
   "branch": "прототип-дипсик",
   "working_tree_has_uncommitted_changes": false,
-  "generated_at": "2026-08-07T08:57:59+00:00",
+  "generated_at": "2026-08-07T10:31:00+00:00",
   "scanned_scope": [
     "assets",
     "docs",
@@ -24,7 +24,7 @@
   "fingerprint_algorithm": "sha256 over sorted list of (relative_path + b'\\x00' + raw_file_bytes + b'\\x00') for every in-scope file in the working-tree mirror (tracked + untracked); <out_dir> excluded from docs/ module",
   "module_fingerprints": {
     "assets": "4c2d63528f250f6648b34c057d2bba9b1c409c02317b4fdf1548cf0023321dd6",
-    "docs": "7aa64ea3c131696838295ef94e42588281fa176733ebc2b3235cdee5af36f982",
+    "docs": "c1f634ec9af7e35db67ddbdc78cb3a46531e375fc0394cd92cc3d08ed3557fa7",
     "scenes": "2d0227c414be974bb89a836705d713a571e0de62c8e2d2146d2ca1b733bfe001",
     "scripts": "d434208187d30db015635ed6fba65e302ed3cff176261032415dca42b414eb7b",
     "tests": "43321d17b0e74c379695bee37ebf6980bf9a7541e492109f70db9d09142fa686",

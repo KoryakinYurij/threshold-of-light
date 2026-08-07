@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-08-07T08:57:59+00:00",
-  "generated_from_commit": "341297536dd17d91363132a569a57c3ddaca6f82",
+  "generated_at": "2026-08-07T10:31:00+00:00",
+  "generated_from_commit": "5add8ac4ccf68ab34efce67d69d1c28f290f46d5",
   "branch": "прототип-дипсик",
   "working_tree_dirty": false,
   "scope": [
@@ -1597,6 +1597,13 @@
   },
   "commits": [
     {
+      "hash": "5add8ac",
+      "date": "2026-08-07",
+      "subject": "docs(codemap): читаемость карточек (explain) + подсветка рёбер при выделении",
+      "files": 4,
+      "modules": []
+    },
+    {
       "hash": "3412975",
       "date": "2026-08-07",
       "subject": "docs(codemap): Linear-style карта по референсу; старая Cytoscape-карта в docs/архив",
@@ -1926,16 +1933,6 @@
       "subject": "docs: three engine-level contracts verified against Godot source",
       "files": 6,
       "modules": []
-    },
-    {
-      "hash": "b65c8b1",
-      "date": "2026-07-31",
-      "subject": "docs+fix: Phase 1 readiness audit and contradiction resolution",
-      "files": 12,
-      "modules": [
-        "boot",
-        "main-menu"
-      ]
     }
   ]
 }
