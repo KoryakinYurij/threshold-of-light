@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-08-07T08:36:32+00:00",
-  "generated_from_commit": "43a379cb15cd5564b65e5e80a4acd417fe9e9510",
+  "generated_at": "2026-08-07T08:57:59+00:00",
+  "generated_from_commit": "341297536dd17d91363132a569a57c3ddaca6f82",
   "branch": "прототип-дипсик",
-  "working_tree_dirty": true,
+  "working_tree_dirty": false,
   "scope": [
     "assets",
     "docs",
@@ -1597,6 +1597,27 @@
   },
   "commits": [
     {
+      "hash": "3412975",
+      "date": "2026-08-07",
+      "subject": "docs(codemap): Linear-style карта по референсу; старая Cytoscape-карта в docs/архив",
+      "files": 8,
+      "modules": []
+    },
+    {
+      "hash": "43a379c",
+      "date": "2026-08-06",
+      "subject": "docs(codemap): миграция на Cytoscape.js+fCoSE — built-in pan/zoom/drag, zoom-to-node, fCoSE-лейаут, compound-группы, тёмная тема, фикс коллизий id рёбер",
+      "files": 3,
+      "modules": []
+    },
+    {
+      "hash": "1c36955",
+      "date": "2026-08-06",
+      "subject": "docs(codemap): перегенерация от 8ebfdb2 — lock синхронизирован с текущим HEAD (дерево чистое)",
+      "files": 3,
+      "modules": []
+    },
+    {
       "hash": "8ebfdb2",
       "date": "2026-08-06",
       "subject": "docs: накопившиеся правки — ADR-006..009, open-source-references-supplement, обновления спеки",
@@ -1915,41 +1936,6 @@
         "boot",
         "main-menu"
       ]
-    },
-    {
-      "hash": "d16f144",
-      "date": "2026-07-31",
-      "subject": "docs: add negative scope rules to CONTEXT.md",
-      "files": 1,
-      "modules": []
-    },
-    {
-      "hash": "2f5a5f3",
-      "date": "2026-07-31",
-      "subject": "refactor: purge 23 non-relevant genre skills, keep 2.5D graphics reserve",
-      "files": 364,
-      "modules": []
-    },
-    {
-      "hash": "4440bc1",
-      "date": "2026-07-31",
-      "subject": "feat: expand to full 97 GD-Agentic-Skills collection in .agents/skills",
-      "files": 2015,
-      "modules": []
-    },
-    {
-      "hash": "0a7070b",
-      "date": "2026-07-31",
-      "subject": "feat: add godot-mcp config, setup skill, and GDScript agentic skills",
-      "files": 309,
-      "modules": []
-    },
-    {
-      "hash": "1b88ba4",
-      "date": "2026-07-31",
-      "subject": "docs: add design & production research supplements to docs/research (#1)",
-      "files": 4,
-      "modules": []
     }
   ]
 }
