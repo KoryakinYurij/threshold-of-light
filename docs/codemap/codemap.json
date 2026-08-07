@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-08-06T05:00:25+00:00",
-  "generated_from_commit": "8ebfdb208b604046ae5467387c8be1b8f1a01a51",
+  "generated_at": "2026-08-07T08:36:32+00:00",
+  "generated_from_commit": "43a379cb15cd5564b65e5e80a4acd417fe9e9510",
   "branch": "прототип-дипсик",
-  "working_tree_dirty": false,
+  "working_tree_dirty": true,
   "scope": [
     "assets",
     "docs",
@@ -15,10 +15,13 @@
   "nodes": [
     {
       "id": "boot",
+      "name": "Boot",
+      "zone": "entry",
       "path": [
         "project.godot"
       ],
       "role": "Движок и конфигурация: [autoload] регистрирует 5 синглтонов, main_scene, ввод, физические слои",
+      "explain": "Стартовая точка игры: поднимает движок, регистрирует глобальные службы и открывает главное меню.",
       "entrypoints": [
         "run/main_scene = res://scenes/main/main_menu.tscn",
         "[autoload] EventBus/SeedService/GameState/SaveManager/SceneRouter"
@@ -39,6 +42,11 @@
       ],
       "type": "entry",
       "layer": 0,
+      "terms": [
+        "автолоад",
+        "синглтон",
+        "сцена"
+      ],
       "last_commit": {
         "hash": "e5f5e49",
         "date": "2026-08-02",
@@ -47,11 +55,14 @@
     },
     {
       "id": "main-menu",
+      "name": "Главное меню",
+      "zone": "entry",
       "path": [
         "scenes/main/main_menu.gd",
         "scenes/main/main_menu.tscn"
       ],
       "role": "Стартовое меню: кнопка Старт эмитит game_started(0) в EventBus (SPEC-01 §3)",
+      "explain": "Первый экран игры. Кнопка «Старт» сообщает шине событий о начале новой игры.",
       "entrypoints": [
         "_ready()",
         "_on_start_pressed()"
@@ -71,6 +82,10 @@
       ],
       "type": "scene",
       "layer": 1,
+      "terms": [
+        "шина событий",
+        "сцена"
+      ],
       "last_commit": {
         "hash": "e5f5e49",
         "date": "2026-08-02",
@@ -79,10 +94,13 @@
     },
     {
       "id": "event-bus",
+      "name": "EventBus",
+      "zone": "core",
       "path": [
         "scripts/core/event_bus.gd"
       ],
       "role": "Центральная шина событий (автолоад №1, ноль зависимостей): UI эмитит *_requested, владельцы отвечают past-tense",
+      "explain": "Центральный диспетчер: экраны и службы общаются только сигналами через него и не знают друг о друге.",
       "entrypoints": [
         "signal game_started(slot)",
         "signal combat_requested()",
@@ -104,6 +122,12 @@
       ],
       "type": "core",
       "layer": 1,
+      "terms": [
+        "шина событий",
+        "сигнал",
+        "издатель",
+        "подписчик"
+      ],
       "last_commit": {
         "hash": "5f545a7",
         "date": "2026-08-03",
@@ -112,10 +136,13 @@
     },
     {
       "id": "game-state",
+      "name": "GameState",
+      "zone": "core",
       "path": [
         "scripts/core/game_state.gd"
       ],
       "role": "Держатель состояния (автолоад №3): владеет ProfileState/HubState/RunState, begin_run/end_run/reset",
+      "explain": "Держит всё состояние игры — профиль, банк ресурсов и текущий забег — и раздаёт его по запросу.",
       "entrypoints": [
         "begin_run(master_seed=-1)",
         "end_run()",
@@ -136,6 +163,11 @@
       ],
       "type": "core",
       "layer": 1,
+      "terms": [
+        "состояние",
+        "забег",
+        "слот"
+      ],
       "last_commit": {
         "hash": "3dfa9ca",
         "date": "2026-08-02",
@@ -144,12 +176,15 @@
     },
     {
       "id": "state-models",
+      "name": "Модели состояния",
+      "zone": "data",
       "path": [
         "scripts/core/profile_state.gd",
         "scripts/core/hub_state.gd",
         "scripts/core/run_state.gd"
       ],
       "role": "Модели состояния: ProfileState (постоянные разблокировки), HubState (забанкованные ресурсы), RunState (текущий забег, pending_*)",
+      "explain": "Описания того, из чего состоит состояние игры: профиль, банк ресурсов и текущий забег.",
       "entrypoints": [
         "ProfileState.new()",
         "HubState.new()",
@@ -179,6 +214,11 @@
       ],
       "type": "state",
       "layer": 2,
+      "terms": [
+        "состояние",
+        "RefCounted",
+        "DTO"
+      ],
       "last_commit": {
         "hash": "e5f5e49",
         "date": "2026-08-02",
@@ -187,10 +227,13 @@
     },
     {
       "id": "seed-service",
+      "name": "SeedService",
+      "zone": "core",
       "path": [
         "scripts/core/seed_service.gd"
       ],
       "role": "Сиды (автолоад №2): мастер-сид ≤ 2^53-1, детерминированные под-сиды graph/loot/combat, целочисленный mix",
+      "explain": "Источник «случайности»: из одного мастер-сида делает три независимых потока, чтобы повтор был детерминирован.",
       "entrypoints": [
         "new_master_seed()",
         "normalize(raw)",
@@ -214,6 +257,11 @@
       ],
       "type": "core",
       "layer": 1,
+      "terms": [
+        "сид",
+        "детерминизм",
+        "RNG"
+      ],
       "last_commit": {
         "hash": "e5f5e49",
         "date": "2026-08-02",
@@ -222,10 +270,13 @@
     },
     {
       "id": "scene-router",
+      "name": "SceneRouter",
+      "zone": "core",
       "path": [
         "scripts/core/scene_router.gd"
       ],
       "role": "Смена сцен (автолоад №5): единственное место change_scene_to_file, маршруты по сигналам шины",
+      "explain": "Единственное место, которое переключает сцены: слушает сигналы шины и ведёт игрока к нужному экрану.",
       "entrypoints": [
         "_on_game_started(slot)",
         "_on_node_entered(node_index, node_type)",
@@ -247,6 +298,11 @@
       ],
       "type": "core",
       "layer": 1,
+      "terms": [
+        "сцена",
+        "шина событий",
+        "маршрутизация"
+      ],
       "last_commit": {
         "hash": "5f545a7",
         "date": "2026-08-03",
@@ -255,10 +311,13 @@
     },
     {
       "id": "save-manager",
+      "name": "SaveManager",
+      "zone": "data",
       "path": [
         "scripts/persistence/save_manager.gd"
       ],
       "role": "Сейвы (автолоад №4): JSON через FileAccess, атомарная запись .tmp→.bak→rename, 3 слота, load_or_create",
+      "explain": "Читает и пишет сохранения в три слота. Пишет так, что сбой в середине не ломает старое сохранение.",
       "entrypoints": [
         "save_to_slot(slot)",
         "load_from_slot(slot)",
@@ -281,6 +340,11 @@
       ],
       "type": "persistence",
       "layer": 1,
+      "terms": [
+        "слот",
+        "атомарная запись",
+        "JSON"
+      ],
       "last_commit": {
         "hash": "3dfa9ca",
         "date": "2026-08-02",
@@ -289,11 +353,14 @@
     },
     {
       "id": "save-schema",
+      "name": "SaveSchema",
+      "zone": "data",
       "path": [
         "scripts/persistence/save_envelope.gd",
         "scripts/persistence/save_schema.gd"
       ],
       "role": "DTO-слой: типизированный SaveEnvelope v1 + конвертация Dictionary↔состояние с явными кастами int()/float()",
+      "explain": "Переводчик между файлом сохранения и игровым состоянием: проверяет типы, чтобы битые данные не сломали игру.",
       "entrypoints": [
         "SaveSchema.envelope_to_dict(env)",
         "SaveSchema.envelope_from_dict(d)",
@@ -314,6 +381,11 @@
       ],
       "type": "persistence",
       "layer": 2,
+      "terms": [
+        "JSON",
+        "DTO",
+        "валидация типов"
+      ],
       "last_commit": {
         "hash": "e5f5e49",
         "date": "2026-08-02",
@@ -322,10 +394,13 @@
     },
     {
       "id": "settings-store",
+      "name": "SettingsStore",
+      "zone": "data",
       "path": [
         "scripts/persistence/settings_store.gd"
       ],
       "role": "Настройки: ConfigFile (INI), отдельно от сейвов; не автолоад, без состояния",
+      "explain": "Хранит настройки (звук, тюнинг боя) отдельно от сохранений, в простом INI-файле.",
       "entrypoints": [
         "get_value(section, key, default)",
         "set_value(section, key, value)",
@@ -347,6 +422,10 @@
       ],
       "type": "persistence",
       "layer": 3,
+      "terms": [
+        "ConfigFile",
+        "INI"
+      ],
       "last_commit": {
         "hash": "e5f5e49",
         "date": "2026-08-02",
@@ -355,6 +434,8 @@
     },
     {
       "id": "combat-core",
+      "name": "Боевые примитивы",
+      "zone": "combat",
       "path": [
         "scripts/combat/damage_data.gd",
         "scripts/combat/health_component.gd",
@@ -362,6 +443,7 @@
         "scripts/combat/melee_hitbox.gd"
       ],
       "role": "Примитивы боя: DamageData (паспорт атаки), HealthComponent (i-frames 0.12), Hurtbox (приём), MeleeHitbox (swing-окно)",
+      "explain": "Кирпичики боя: урон, здоровье, хитбоксы. Любой удар в игре проходит через них.",
       "entrypoints": [
         "HealthComponent.take_damage(data)",
         "HealthComponent.heal(amount)",
@@ -389,6 +471,12 @@
       ],
       "type": "combat",
       "layer": 4,
+      "terms": [
+        "HP",
+        "i-frames",
+        "хитбокс",
+        "урон"
+      ],
       "last_commit": {
         "hash": "4300c2a",
         "date": "2026-08-04",
@@ -397,11 +485,14 @@
     },
     {
       "id": "combat-arena",
+      "name": "Арена",
+      "zone": "combat",
       "path": [
         "scenes/combat/combat_arena.gd",
         "scenes/combat/combat_arena.tscn"
       ],
       "role": "Арена T-03b: владелец параметров тюнинга, единый time_scale (хит-стоп/slow-mo), волны, дроп, HUD",
+      "explain": "Главная сцена боя: запускает волны врагов, ведёт счёт попаданий и держит параметры тюнинга и весь боевой RNG.",
       "entrypoints": [
         "_ready()",
         "get_parameter(key)",
@@ -427,6 +518,12 @@
       ],
       "type": "combat",
       "layer": 2,
+      "terms": [
+        "волна",
+        "RNG",
+        "хит-стоп",
+        "тайм-скейл"
+      ],
       "last_commit": {
         "hash": "dc2cc4d",
         "date": "2026-08-04",
@@ -435,10 +532,13 @@
     },
     {
       "id": "scout",
+      "name": "Скаут",
+      "zone": "combat",
       "path": [
         "scenes/combat/scout.gd"
       ],
       "role": "Скаут (игрок): движение, дэш с i-frames, мели-атака, input buffer; HP в HealthComponent",
+      "explain": "Персонаж игрока: бегает, делает рывок с неуязвимостью и бьёт в ближнем бою.",
       "entrypoints": [
         "_physics_process(delta)",
         "_attack()",
@@ -459,6 +559,11 @@
       ],
       "type": "combat",
       "layer": 3,
+      "terms": [
+        "i-frames",
+        "input buffer",
+        "HP"
+      ],
       "last_commit": {
         "hash": "1739e0d",
         "date": "2026-08-03",
@@ -467,6 +572,8 @@
     },
     {
       "id": "enemies",
+      "name": "Враги",
+      "zone": "combat",
       "path": [
         "scenes/combat/enemy_base.gd",
         "scenes/combat/pursuer.gd",
@@ -474,6 +581,7 @@
         "scenes/combat/swarm.gd"
       ],
       "role": "Враги: EnemyBase (элита HP×2.5/скорость×1.5/урон×1.6, фаза отчаяния <25%) + FSM-подвиды Pursuer/Shooter/Swarm",
+      "explain": "Противники: общая база с элитными усилениями и три поведения — преследователь, стрелок и рой.",
       "entrypoints": [
         "setup_enemy(arena, target, elite)",
         "eff_speed(base)",
@@ -496,6 +604,11 @@
       ],
       "type": "combat",
       "layer": 3,
+      "terms": [
+        "FSM",
+        "элита",
+        "фаза отчаяния"
+      ],
       "last_commit": {
         "hash": "dc2cc4d",
         "date": "2026-08-04",
@@ -504,6 +617,8 @@
     },
     {
       "id": "combat-fx",
+      "name": "Эффекты боя",
+      "zone": "combat",
       "path": [
         "scenes/combat/projectile.gd",
         "scenes/combat/damage_number.gd",
@@ -511,6 +626,7 @@
         "scenes/combat/material_shard.gd"
       ],
       "role": "Эффекты боя: снаряд стрелка (RANGED, collision_mask=Player), числа урона, частицы, осколки дропа (материал/лечение)",
+      "explain": "Визуальная обратная связь: снаряды, числа урона, частицы и осколки дропа.",
       "entrypoints": [
         "Projectile.setup(...)",
         "DamageNumber.setup(text, at, color)",
@@ -532,6 +648,11 @@
       ],
       "type": "combat",
       "layer": 3,
+      "terms": [
+        "PROCESS_MODE_ALWAYS",
+        "коллизия",
+        "дроп"
+      ],
       "last_commit": {
         "hash": "4300c2a",
         "date": "2026-08-04",
@@ -540,11 +661,14 @@
     },
     {
       "id": "hub",
+      "name": "Хаб",
+      "zone": "entry",
       "path": [
         "scenes/main/hub_screen.gd",
         "scenes/main/hub_screen.tscn"
       ],
       "role": "Хаб-заглушка (T-02/T-05): показывает материалы/добычу из GameState.hub, кнопка «Тестовый бой» → combat_requested",
+      "explain": "База между заданиями: показывает накопленные ресурсы и запускает тестовый бой.",
       "entrypoints": [
         "_ready()",
         "_on_combat_pressed()"
@@ -564,6 +688,10 @@
       ],
       "type": "scene",
       "layer": 2,
+      "terms": [
+        "шина событий",
+        "ресурсы"
+      ],
       "last_commit": {
         "hash": "5f545a7",
         "date": "2026-08-03",
@@ -572,10 +700,13 @@
     },
     {
       "id": "tuning-panel",
+      "name": "F1-панель тюнинга",
+      "zone": "entry",
       "path": [
         "scenes/ui/tuning_panel.gd"
       ],
       "role": "F1-панель тюнинга: 15 ползунков → arena.set_parameter → SettingsStore; применяется сразу",
+      "explain": "Отладочная панель с ползунками боевых параметров: меняет баланс прямо в бою и сохраняет настройки.",
       "entrypoints": [
         "_input (F1 toggle)",
         "_build_panel()",
@@ -596,6 +727,10 @@
       ],
       "type": "ui",
       "layer": 3,
+      "terms": [
+        "тюнинг",
+        "ConfigFile"
+      ],
       "last_commit": {
         "hash": "4300c2a",
         "date": "2026-08-04",
@@ -604,6 +739,8 @@
     },
     {
       "id": "tests",
+      "name": "Тест-харнесс",
+      "zone": "quality",
       "path": [
         "tests/run_tests.gd",
         "tests/run_tests.tscn",
@@ -612,6 +749,7 @@
         "tests/scene_flow_probe.gd"
       ],
       "role": "Тест-харнесс: run_tests (каркас T-02: автолоады/сиды/сейв/настройки/сцен-флоу) + combat_smoke (бой T-03) + scene_flow_probe",
+      "explain": "Автоматические проверки: гоняют сиды, сейвы, сцены и бой в Godot без окна.",
       "entrypoints": [
         "res://tests/run_tests.tscn",
         "res://tests/combat_smoke.tscn"
@@ -631,6 +769,11 @@
       ],
       "type": "test",
       "layer": 5,
+      "terms": [
+        "гейт",
+        "headless",
+        "смоук-тест"
+      ],
       "last_commit": {
         "hash": "4300c2a",
         "date": "2026-08-04",
@@ -639,11 +782,14 @@
     },
     {
       "id": "tools",
+      "name": "CI-скрипты",
+      "zone": "quality",
       "path": [
         "tools/test.cmd",
         "tools/build.cmd"
       ],
       "role": "CI-скрипты: test.cmd (импорт → тесты), build.cmd (импорт → тесты → export-release Windows)",
+      "explain": "Команды запуска: прогнать тесты и собрать готовую игру для Windows.",
       "entrypoints": [
         "tools/test.cmd",
         "tools/build.cmd [--no-tests]"
@@ -663,6 +809,10 @@
       ],
       "type": "tooling",
       "layer": 5,
+      "terms": [
+        "гейт",
+        "экспорт"
+      ],
       "last_commit": {
         "hash": "f1f8208",
         "date": "2026-08-04",
@@ -1344,6 +1494,107 @@
       "outcome": "Скаут получает дальний урон с фидбеком; атрибуция урона — стрелок."
     }
   ],
+  "zones": [
+    {
+      "id": "entry",
+      "label": "Вход и экраны",
+      "type": "entry",
+      "explain": "То, что игрок запускает и видит: старт проекта, меню, хаб и панели интерфейса."
+    },
+    {
+      "id": "core",
+      "label": "Ядро игры",
+      "type": "core",
+      "explain": "Глобальные службы, которые живут всю игру: шина событий, состояние, сиды и переключение сцен."
+    },
+    {
+      "id": "combat",
+      "label": "Боевой рантайм",
+      "type": "combat",
+      "explain": "Всё, что происходит во время боя: арена, игрок, враги и эффекты."
+    },
+    {
+      "id": "data",
+      "label": "Данные и сейвы",
+      "type": "state",
+      "explain": "Модели состояния, сохранение в слоты и настройки."
+    },
+    {
+      "id": "quality",
+      "label": "Качество и сборка",
+      "type": "test",
+      "explain": "Тесты и CI-скрипты, которые проверяют проект и собирают игру."
+    }
+  ],
+  "glossary": {
+    "автолоад": "Глобальная служба Godot, которая живёт всю игру и доступна из любого скрипта (как EventBus или GameState).",
+    "синглтон": "Объект в единственном экземпляре — так в проекте оформлены все глобальные службы.",
+    "сцена": "Готовый кусок игры (меню, бой, хаб), собранный из узлов. Переход между сценами — как смена экранов.",
+    "шина событий": "Центральный канал связи: кто-то публикует сигнал, а подписчики реагируют, не зная друг о друге.",
+    "сигнал": "Событие Godot — например, «началась игра». Один узел шлёт, другие слушают.",
+    "издатель": "Тот, кто отправляет сигнал в шину событий.",
+    "подписчик": "Тот, кто слушает сигнал шины и реагирует на него.",
+    "состояние": "Текущие данные игры: профиль, ресурсы, забег. Всё, что должно пережить перезапуск или смерть.",
+    "забег": "Одна партия игры от старта до конца — со своим сидом и накоплениями.",
+    "слот": "Одно из трёх мест под сохранение (slot 0/1/2).",
+    "RefCounted": "Лёгкий объект Godot без сцены — используется для моделей данных.",
+    "DTO": "Объект-контейнер, который переносит данные между слоями (здесь — между игрой и файлом сохранения).",
+    "сид": "Число, с которого начинается вся «случайность». Один и тот же сид = один и тот же результат.",
+    "детерминизм": "Свойство: при одинаковых входных данных результат всегда одинаковый.",
+    "RNG": "Генератор случайных чисел (random number generator).",
+    "маршрутизация": "Правило, какой экран открыть в ответ на событие — здесь живёт только в SceneRouter.",
+    "атомарная запись": "Способ записи, при котором файл либо записывается целиком, либо не меняется вообще.",
+    "JSON": "Простой текстовый формат хранения данных — читается и людьми, и программами.",
+    "валидация типов": "Проверка, что данные имеют ожидаемый тип (число, массив…), до того как их использовать.",
+    "ConfigFile": "Формат Godot для простых настроек в виде секций и ключей.",
+    "INI": "Простой формат конфигурационных файлов «секция → ключ = значение».",
+    "HP": "Очки здоровья (hit points) — сколько урона персонаж может получить до смерти.",
+    "i-frames": "Мгновения неуязвимости после попадания — урон в это время не проходит.",
+    "хитбокс": "Область попадания: зона урона атаки или зона приёма урона тела.",
+    "урон": "Число, которое атака отнимает у здоровья цели.",
+    "волна": "Группа врагов, которая появляется в бою по очереди.",
+    "хит-стоп": "Короткая остановка времени при попадании для эффектности удара.",
+    "тайм-скейл": "Множитель скорости игры: меньше 1 — замедление (slow-mo), 0 — пауза.",
+    "input buffer": "Запоминание нажатия на короткое время, чтобы игрок не терял ввод при плохом тайминге.",
+    "FSM": "Конечный автомат (finite state machine) — поведение «делай X, пока не Y, потом Z».",
+    "элита": "Усиленный враг: больше здоровья, скорости и урона.",
+    "фаза отчаяния": "Состояние элиты при низком здоровье — она становится ещё опаснее.",
+    "PROCESS_MODE_ALWAYS": "Режим Godot: узел работает, даже когда игра на паузе или замедлена.",
+    "коллизия": "Столкновение объектов — слой, на котором один объект задевает другой.",
+    "дроп": "Что выпадает из убитых врагов: материалы или лечение.",
+    "ресурсы": "Накопленные в банке материалы, которые игрок уносит между забегами.",
+    "тюнинг": "Настройка боевых параметров (здоровье, скорость, урон) для отладки баланса.",
+    "гейт": "Контрольная точка качества: пока проверки не зелёные, задача не считается готовой.",
+    "headless": "Запуск Godot без окна — для тестов на сервере или в консоли.",
+    "смоук-тест": "Быстрый прогон главных сценариев, чтобы убедиться, что ничего не сломано.",
+    "экспорт": "Сборка готового файла игры (например, .exe для Windows)."
+  },
+  "edge_meaning": {
+    "imports": [
+      "Импортирует",
+      "Загружает сцену, скрипт или ресурс. Обычно односторонняя зависимость на старте."
+    ],
+    "calls": [
+      "Вызывает",
+      "Прямо обращается к другому модулю и обычно ждёт ответа."
+    ],
+    "reads": [
+      "Читает",
+      "Берёт данные у другого модуля, ничего в нём не меняя."
+    ],
+    "writes": [
+      "Записывает",
+      "Сохраняет или обновляет данные внутри другого модуля."
+    ],
+    "publishes": [
+      "Публикует событие",
+      "Отправляет сигнал в шину событий и идёт дальше — не ждёт реакции."
+    ],
+    "subscribes": [
+      "Подписан на событие",
+      "Слушает сигнал шины и реагирует, когда он приходит."
+    ]
+  },
   "commits": [
     {
       "hash": "8ebfdb2",
