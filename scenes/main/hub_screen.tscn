@@ -30,14 +30,14 @@ theme_override_font_sizes/font_size = 22
 text = "Хаб"
 horizontal_alignment = 1
 
-[node name="CombatButton" type="Button" parent="CenterContainer/VBox"]
+[node name="ExpeditionButton" type="Button" parent="CenterContainer/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Тестовый бой (T-03)"
+text = "Экспедиция (T-04)"
 
 [node name="Hint" type="Label" parent="CenterContainer/VBox"]
 layout_mode = 2
-text = "WASD — движение   ЛКМ — атака   Space — дэш   F1 — ползунки"
+text = "Экспедиция: карта → бой → эвакуация.  F1 — ползунки в бою."
 horizontal_alignment = 1

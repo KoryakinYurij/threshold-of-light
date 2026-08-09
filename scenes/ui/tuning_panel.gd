@@ -5,22 +5,24 @@ class_name TuningPanel extends Control
 var arena: Node
 var sliders: Dictionary = {}
 var value_labels: Dictionary = {}
+## T-04: min/max берутся из CombatTuning.RANGES (единый источник, техдолг T-04);
+## здесь остаются только UI-поля: подпись, шаг, суффикс.
 var definitions: Array[Dictionary] = [
-	{"key": "iframes", "label": "Дэш i-frames", "min": 0.05, "max": 0.5, "step": 0.01, "suffix": " s"},
-	{"key": "dash_cooldown", "label": "Кулдаун дэша", "min": 0.2, "max": 2.0, "step": 0.05, "suffix": " s"},
-	{"key": "telegraph", "label": "Телеграф врага", "min": 0.1, "max": 1.0, "step": 0.05, "suffix": " s"},
-	{"key": "enemy_damage", "label": "Урон врага", "min": 5.0, "max": 50.0, "step": 1.0, "suffix": ""},
-	{"key": "scout_hp", "label": "HP скаута", "min": 25.0, "max": 200.0, "step": 5.0, "suffix": ""},
-	{"key": "speed", "label": "Скорость скаута", "min": 100.0, "max": 400.0, "step": 5.0, "suffix": " px/s"},
-	{"key": "hit_stop", "label": "Хит-стоп попадания", "min": 0.0, "max": 0.15, "step": 0.005, "suffix": " s"},
-	{"key": "slow_mo", "label": "Slow-mo на смерть", "min": 0.1, "max": 0.5, "step": 0.01, "suffix": ""},
-	{"key": "swarm_hp", "label": "HP роя", "min": 4.0, "max": 30.0, "step": 1.0, "suffix": ""},
-	{"key": "swarm_damage", "label": "Урон роя", "min": 3.0, "max": 25.0, "step": 1.0, "suffix": ""},
-	{"key": "swarm_speed", "label": "Скорость роя", "min": 160.0, "max": 420.0, "step": 5.0, "suffix": " px/s"},
-	{"key": "shooter_hp", "label": "HP стрелка", "min": 8.0, "max": 60.0, "step": 1.0, "suffix": ""},
-	{"key": "shooter_damage", "label": "Урон стрелка", "min": 3.0, "max": 25.0, "step": 1.0, "suffix": ""},
-	{"key": "shooter_range", "label": "Дистанция стрелка", "min": 100.0, "max": 320.0, "step": 5.0, "suffix": " px"},
-	{"key": "projectile_speed", "label": "Скорость снаряда", "min": 180.0, "max": 560.0, "step": 10.0, "suffix": " px/s"},
+	{"key": "iframes", "label": "Дэш i-frames", "step": 0.01, "suffix": " s"},
+	{"key": "dash_cooldown", "label": "Кулдаун дэша", "step": 0.05, "suffix": " s"},
+	{"key": "telegraph", "label": "Телеграф врага", "step": 0.05, "suffix": " s"},
+	{"key": "enemy_damage", "label": "Урон врага", "step": 1.0, "suffix": ""},
+	{"key": "scout_hp", "label": "HP скаута", "step": 5.0, "suffix": ""},
+	{"key": "speed", "label": "Скорость скаута", "step": 5.0, "suffix": " px/s"},
+	{"key": "hit_stop", "label": "Хит-стоп попадания", "step": 0.005, "suffix": " s"},
+	{"key": "slow_mo", "label": "Slow-mo на смерть", "step": 0.01, "suffix": ""},
+	{"key": "swarm_hp", "label": "HP роя", "step": 1.0, "suffix": ""},
+	{"key": "swarm_damage", "label": "Урон роя", "step": 1.0, "suffix": ""},
+	{"key": "swarm_speed", "label": "Скорость роя", "step": 5.0, "suffix": " px/s"},
+	{"key": "shooter_hp", "label": "HP стрелка", "step": 1.0, "suffix": ""},
+	{"key": "shooter_damage", "label": "Урон стрелка", "step": 1.0, "suffix": ""},
+	{"key": "shooter_range", "label": "Дистанция стрелка", "step": 5.0, "suffix": " px"},
+	{"key": "projectile_speed", "label": "Скорость снаряда", "step": 10.0, "suffix": " px/s"},
 ]
 
 func _ready() -> void:
@@ -58,6 +60,8 @@ func _build_panel() -> void:
 	hint.modulate = Color("#9fb8c5")
 	column.add_child(hint)
 	for definition: Dictionary in definitions:
+		var key: String = str(definition["key"])
+		var suffix: String = str(definition["suffix"])
 		var header := HBoxContainer.new()
 		var label := Label.new()
 		label.text = str(definition["label"])
@@ -68,12 +72,11 @@ func _build_panel() -> void:
 		header.add_child(value_label)
 		column.add_child(header)
 		var slider := HSlider.new()
-		slider.min_value = float(definition["min"])
-		slider.max_value = float(definition["max"])
+		var limits: Vector2 = CombatTuning.ranges().get(key, Vector2(0.0, 1.0))
+		slider.min_value = limits.x
+		slider.max_value = limits.y
 		slider.step = float(definition["step"])
 		slider.custom_minimum_size = Vector2(0, 24)
-		var key: String = str(definition["key"])
-		var suffix: String = str(definition["suffix"])
 		slider.value_changed.connect(func(value: float) -> void:
 			arena.set_parameter(key, value)
 			value_label.text = _format(value, suffix)

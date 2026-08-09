@@ -56,11 +56,25 @@ func combat_seed(master: int) -> int:
 	return _mix(master, _STREAM_COMBAT)
 
 
+## Детерминированная деривация под-сида от базы и соли (ADR-004 §3):
+## используется для попыток генерации графа (attempt) и для per-node лута
+## (node_index) — один и тот же вход всегда даёт один и тот же под-сид.
+func derive_seed(base: int, salt: int) -> int:
+	return _mix(base, salt)
+
+
 ## Готовый генератор для потока. Удобнее, чем вручную присваивать seed.
 func rng_for(sub_seed: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sub_seed
 	return rng
+
+
+## Лут конкретного узла: per-node под-сид от loot_seed (SPEC-04 §8, правило
+## «разброс на loot_seed, не на combat_seed»). Фиксированный порядок узлов
+## делает последовательность наград детерминированной при том же мастер-сиде.
+func node_loot_rng(master: int, node_index: int) -> RandomNumberGenerator:
+	return rng_for(derive_seed(loot_seed(master), node_index))
 
 
 ## Целочисленное перемешивание в духе splitmix64, урезанное так, чтобы

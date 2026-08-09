@@ -1,62 +1,31 @@
 class_name CombatArena extends Node2D
-## Арена T-03b: владелец параметров тюнинга, единый менеджер времени
-## (хит-стоп + slow-mo), screenshake, HUD. Без T-04 (карта экспедиции,
-## extraction, death-loss) — только тестовый бой.
+## Арена боя (T-03b + T-04). Параметры тюнинга — Resource CombatTuning
+## (техдолг T-04, вместо parameters: Dictionary), единый менеджер времени
+## (хит-стоп + slow-mo), screenshake, HUD.
 ##
-## Блок 1 (ощущение удара): отдача попадания игрока = хит-стоп + число урона +
-## частицы; смерть врага = slow-mo + тряска. Враги пока лежат в сцене
-## (PursuerA/B); волны и новые типы — Блок 3.
+## T-04 (узел экспедиции): тип узла и глубина берутся из графа забега
+## (ExpeditionController.graph), враги масштабируются K(d) (SPEC-04 §4),
+## победа эмитит node_cleared с наградами узла (SPEC-04 §8), смерть — scout_died
+## (ADR-002). Без активного забега — DEBUG-режим: те же 3 волны T-03b
+## (его гоняет tests/combat_smoke.gd), R перезапускает, Esc ведёт в хаб.
+## В забеге панический выход посреди боя невозможен (ADR-007).
 
 signal tuning_changed(values: Dictionary)
 
-const DEFAULTS: Dictionary = {
-	"iframes": 0.18,
-	"dash_cooldown": 0.8,
-	"telegraph": 0.5,
-	"enemy_damage": 25.0,
-	"scout_hp": 100.0,
-	"speed": 220.0,
-	"enemy_speed": 140.0,
-	"hit_stop": 0.06,
-	"slow_mo": 0.2,
-	"swarm_hp": 10.0,
-	"swarm_damage": 10.0,
-	"swarm_speed": 260.0,
-	"shooter_hp": 20.0,
-	"shooter_damage": 10.0,
-	"shooter_range": 180.0,
-	"projectile_speed": 340.0,
-}
-const RANGES: Dictionary = {
-	"iframes": Vector2(0.05, 0.5),
-	"dash_cooldown": Vector2(0.2, 2.0),
-	"telegraph": Vector2(0.1, 1.0),
-	"enemy_damage": Vector2(5.0, 50.0),
-	"scout_hp": Vector2(25.0, 200.0),
-	"speed": Vector2(100.0, 400.0),
-	"hit_stop": Vector2(0.0, 0.15),
-	"slow_mo": Vector2(0.1, 0.5),
-	"swarm_hp": Vector2(4.0, 30.0),
-	"swarm_damage": Vector2(3.0, 25.0),
-	"swarm_speed": Vector2(160.0, 420.0),
-	"shooter_hp": Vector2(8.0, 60.0),
-	"shooter_damage": Vector2(3.0, 25.0),
-	"shooter_range": Vector2(100.0, 320.0),
-	"projectile_speed": Vector2(180.0, 560.0),
-}
-
-## Единый менеджер времени (T-03b Блок 1): хит-стоп (0.05) и slow-mo (0.2)
-## пишут в один Engine.time_scale, поэтому не дерутся.
+## Единый менеджер времени (T-03b Блок 1): хит-стоп и slow-mo пишут в один
+## Engine.time_scale, поэтому не дерутся.
 enum TimeMode { NONE = 0, HIT_STOP = 1, SLOW_MO = 2 }
 
-var parameters: Dictionary = {}
+## Режим арены: DEBUG — тестовая арена T-03b (3 волны), иначе — узел экспедиции.
+enum NodeMode { DEBUG = 0, COMBAT = 1, ELITE = 2, GUARDIAN = 3 }
+
+var tuning: CombatTuning = CombatTuning.new()
 var trauma: float = 0.0
 var time_mode: int = TimeMode.NONE
 var time_left: float = 0.0
 var defeated_enemies: int = 0
 var scout_dead: bool = false
-## Материалы за сессию боя (T-03b Блок 2): без сейва/персистентности (ADR-003,
-## сейв — T-04; тогда переедет в run_state.pending_materials).
+## Материалы за сессию боя (T-03b Блок 2); в забеге уходят в pending при node_cleared.
 var materials: int = 0
 ## Сидированный RNG боя (ADR-004): ВСЯ геймплейная случайность арены (дроп,
 ## составы волн, элита) идёт через этот генератор, randi()/randf() запрещены.
@@ -66,7 +35,16 @@ var current_wave: int = 0
 var wave_enemies_alive: int = 0
 var _wave_in_progress: bool = false
 
+## T-04: контекст узла экспедиции.
+var node_mode: int = NodeMode.DEBUG
+var node_index: int = -1
+var node_type: int = RouteGraph.NodeType.COMBAT
+var node_depth: int = 0
+var _encounters: Dictionary = {}
+var _node_cleared_emitted: bool = false
+
 @onready var scout: Node = $Scout
+@onready var scout_health: Node = $Scout/HealthComponent
 @onready var camera: Camera2D = $Camera2D
 @onready var status_label: Label = $HUD/Status
 @onready var death_label: Label = $HUD/DeathLabel
@@ -74,16 +52,52 @@ var _wave_in_progress: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for key: String in DEFAULTS:
-		var limits: Vector2 = RANGES.get(key, Vector2(-INF, INF))
-		parameters[key] = clampf(float(SettingsStore.get_value("combat", key, DEFAULTS[key])), limits.x, limits.y)
-	## Семя боя: из активного забега, если он есть (T-04), иначе свой сид.
+	load_tuning()
+	_encounters = DefinitionLoader.load_encounters()
+	_detect_node_context()
 	var master: int = GameState.current_run.master_seed if GameState.has_run() else SeedService.new_master_seed()
 	_combat_rng = SeedService.rng_for(SeedService.combat_seed(master))
+	## Сигналы вместо прямых вызовов (техдолг T-04: Signal Up) — Scout/EnemyBase
+	## не знают методов арены.
+	scout_health.health_changed.connect(_on_scout_hp_changed)
+	scout.died.connect(_on_scout_died_signal)
 	death_label.visible = false
 	materials_label.text = "Материалы: 0"
-	_start_wave(0)
+	if node_mode == NodeMode.DEBUG:
+		_start_wave(0)
+	else:
+		_start_node_encounter()
+	if GameState.has_run() and GameState.current_run.scout_hp > 0:
+		call_deferred("_restore_scout_hp")
 	queue_redraw()
+
+
+func load_tuning() -> void:
+	tuning = CombatTuning.new()
+	for key: String in CombatTuning.key_list():
+		var saved: Variant = SettingsStore.get_value("combat", key, tuning.get_param(key))
+		tuning.set_param(key, float(saved))
+
+
+## Режим арены определяется по активному забегу и его графу (T-04).
+func _detect_node_context() -> void:
+	if not GameState.has_run() or ExpeditionController.graph == null:
+		node_mode = NodeMode.DEBUG
+		return
+	node_index = GameState.current_run.current_node_index
+	var node: RouteGraph.RouteNodeData = ExpeditionController.graph.node_at(node_index)
+	node_type = node.type
+	node_depth = node.row
+	match node_type:
+		RouteGraph.NodeType.COMBAT:
+			node_mode = NodeMode.COMBAT
+		RouteGraph.NodeType.ELITE:
+			node_mode = NodeMode.ELITE
+		RouteGraph.NodeType.GUARDIAN:
+			node_mode = NodeMode.GUARDIAN
+		_:
+			node_mode = NodeMode.DEBUG
+
 
 func _process(delta: float) -> void:
 	var unscaled_delta: float = delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
@@ -96,20 +110,25 @@ func _process(delta: float) -> void:
 	trauma = maxf(0.0, trauma - unscaled_delta * 2.8)
 	camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * trauma * 14.0
 
+
 func _exit_tree() -> void:
 	# Slow-mo/хит-стоп не должны «утекать» в другие сцены и тесты.
 	Engine.time_scale = 1.0
 
+
 func get_parameter(key: String, fallback: float = 0.0) -> float:
-	return float(parameters.get(key, fallback))
+	if CombatTuning.key_list().has(key):
+		return tuning.get_param(key)
+	return fallback
+
 
 func set_parameter(key: String, value: float) -> void:
-	if not RANGES.has(key):
+	if not CombatTuning.key_list().has(key):
 		return
-	var limits: Vector2 = RANGES[key]
-	parameters[key] = clampf(value, limits.x, limits.y)
-	SettingsStore.set_value("combat", key, parameters[key])
-	tuning_changed.emit(parameters.duplicate())
+	tuning.set_param(key, value)
+	SettingsStore.set_value("combat", key, tuning.get_param(key))
+	tuning_changed.emit(tuning.to_dict())
+
 
 ## Тряска + необязательный хит-стоп. Позиция — первый аргумент (сигнатура
 ## emit_feedback(_at, shake, stop_seconds) из T-03b).
@@ -118,12 +137,13 @@ func emit_feedback(_at: Vector2, shake: float, stop_seconds: float) -> void:
 	if stop_seconds > 0.0:
 		_apply_time(TimeMode.HIT_STOP, stop_seconds, 0.05)
 
+
 ## Slow-mo на смерть врага (T-03b Блок 1): time_scale на 0.25с + тряска 0.7.
 func slow_mo(seconds: float, target_scale: float = 0.2) -> void:
 	trauma = maxf(trauma, 0.7)
 	_apply_time(TimeMode.SLOW_MO, seconds, target_scale)
 
-## Slow-mo на смерть не перебивается хит-стопом от того же удара.
+
 func _apply_time(mode: int, seconds: float, target_scale: float) -> void:
 	if time_mode == TimeMode.SLOW_MO and mode == TimeMode.HIT_STOP:
 		return
@@ -131,25 +151,37 @@ func _apply_time(mode: int, seconds: float, target_scale: float) -> void:
 	time_left = maxf(time_left, seconds) if time_mode == mode else seconds
 	Engine.time_scale = target_scale
 
-## Попадание игрока по врагу (T-03b Блок 1): отдача = хит-стоп + число урона +
-## частицы. Вызывается из MeleeHitbox при списанном уроне.
+
 func on_player_hit(at: Vector2, amount: int) -> void:
 	emit_feedback(at, 0.4, get_parameter("hit_stop", 0.06))
 	_spawn_damage_number(at, str(amount))
 	_spawn_hit_particles(at)
+
 
 func _spawn_damage_number(at: Vector2, text_value: String, text_color: Color = Color(1.0, 0.92, 0.55)) -> void:
 	var number := DamageNumber.new()
 	add_child(number)
 	number.setup(text_value, at, text_color)
 
+
 func _spawn_hit_particles(at: Vector2) -> void:
 	var particles := HitParticles.new()
 	add_child(particles)
 	particles.setup(at)
 
+
 func notify_scout_hp(current: int, maximum: int) -> void:
 	$HUD/HP.text = "SCOUT  HP %d / %d" % [current, maximum]
+
+
+func _on_scout_hp_changed(current: int, maximum: int) -> void:
+	notify_scout_hp(current, maximum)
+
+
+## Смерть врага. Вызывается сигналом died(emitter) врага (Signal Up, техдолг T-04).
+func _on_enemy_died_signal(emitter: Node) -> void:
+	notify_enemy_died(emitter)
+
 
 func notify_enemy_died(enemy: Node) -> void:
 	defeated_enemies += 1
@@ -158,23 +190,44 @@ func notify_enemy_died(enemy: Node) -> void:
 	wave_enemies_alive -= 1
 	if _wave_in_progress and wave_enemies_alive <= 0:
 		_wave_in_progress = false
-		if current_wave + 1 >= WAVE_COMPOSITIONS.size():
-			status_label.text = "Все волны зачищены — бой пройден | F1 — настройка"
+		if node_mode == NodeMode.DEBUG:
+			if current_wave + 1 >= WAVE_COMPOSITIONS.size():
+				status_label.text = "Все волны зачищены — бой пройден | F1 — настройка"
+			else:
+				# Slow-mo от последней смерти НЕ сбрасываем принудительно: пусть
+				# доиграет — новая волна уже спавнится, время вернётся в 1.0 само.
+				_start_wave(current_wave + 1)
 		else:
-			# Переход на следующую волну. Slow-mo от последней смерти НЕ сбрасываем
-			# принудительно (ревью): пусть доиграет — новая волна уже спавнится,
-			# а время вернётся в 1.0 само по истечении таймера.
-			_start_wave(current_wave + 1)
+			_complete_node()
 
-## Волны: 1) Преследователь + 2 Роя · 2) Преследователь + Стрелок · 3) 2 Стрелка.
-## Один враг в волне — элитный (HP×2.5/скорость×1.5/урон×1.6, дроп ×2).
+
+## Узел экспедиции зачищен: HP скаута в run, награды узла (SPEC-04 §8) + добыча
+## в бою, node_cleared -> контроллер кладёт в pending_* и сохраняется.
+func _complete_node() -> void:
+	if _node_cleared_emitted:
+		return
+	_node_cleared_emitted = true
+	var run := GameState.current_run
+	if run == null:
+		return
+	run.scout_hp = int(scout_health.current)
+	var def: EncounterDefinition = _encounters.get(node_type, EncounterDefinition.fallback_for(node_type))
+	var rng := SeedService.node_loot_rng(run.master_seed, node_index)
+	var rewards: Dictionary = def.roll_rewards(rng)
+	rewards["materials"] = int(rewards["materials"]) + materials
+	status_label.text = "Узел зачищен — награды забраны"
+	EventBus.node_cleared.emit(node_index, rewards)
+
+
+## Волны DEBUG-режима (T-03b): 1) Преследователь + 2 Роя · 2) Преследователь +
+## Стрелок · 3) 2 Стрелка. Один враг в волне — элитный (HP×2.5/скорость×1.5/урон×1.6).
 const WAVE_COMPOSITIONS: Array[Array] = [
 	[&"Pursuer", &"Swarm", &"Swarm"],
 	[&"Pursuer", &"Shooter"],
 	[&"Shooter", &"Shooter"],
 ]
 
-## Спавн состава волны через сидированный RNG (элита, позиции, стаи).
+
 func _start_wave(index: int) -> void:
 	current_wave = index
 	wave_enemies_alive = 0
@@ -186,9 +239,30 @@ func _start_wave(index: int) -> void:
 		_spawn_enemy(type_name, i == elite_index)
 	status_label.text = "Волна %d/%d | F1 — настройка" % [current_wave + 1, WAVE_COMPOSITIONS.size()]
 
+
+## Энкаунтер узла экспедиции (T-04): один состав из EncounterDefinition,
+## элитные индексы — сидированный RNG (контракт ADR-004).
+func _start_node_encounter() -> void:
+	current_wave = 0
+	wave_enemies_alive = 0
+	_wave_in_progress = true
+	var def: EncounterDefinition = _encounters.get(node_type, EncounterDefinition.fallback_for(node_type))
+	var elite_indices: Dictionary = {}
+	for _i: int in mini(def.elite_count, def.composition.size()):
+		var attempts: int = 0
+		while attempts < 16:
+			var pick: int = _combat_rng.randi_range(0, def.composition.size() - 1)
+			if not elite_indices.has(pick):
+				elite_indices[pick] = true
+				break
+			attempts += 1
+	for i: int in def.composition.size():
+		_spawn_enemy(StringName(def.composition[i]), elite_indices.has(i))
+	status_label.text = "%s · глубина %d/%d | F1 — настройка" % [def.display_name, node_depth + 1, RouteGraph.ROW_COUNT]
+
+
 ## Создаёт врага нужного класса. Позиция — в стороне от скаута, сидированный
-## RNG (контракт ADR-004). Слой Enemy выставляется, чтобы мели-хёртбокс и
-## снаряды находили цели.
+## RNG. В забеге статы масштабируются K(d) (SPEC-04 §4).
 func _spawn_enemy(type_name: StringName, is_elite: bool) -> Node:
 	var enemy: EnemyBase
 	match type_name:
@@ -198,13 +272,18 @@ func _spawn_enemy(type_name: StringName, is_elite: bool) -> Node:
 			enemy = Swarm.new()
 		&"Shooter":
 			enemy = Shooter.new()
+		&"Guardian":
+			enemy = Guardian.new()
 		_:
 			return null
 	add_child(enemy)
 	enemy.global_position = _spawn_position()
-	enemy.setup_enemy(self, scout, is_elite)
+	var depth_mult: float = RouteGraph.k_factor(node_depth) if node_mode != NodeMode.DEBUG else 1.0
+	enemy.setup_enemy(self, scout, is_elite, depth_mult)
+	enemy.died.connect(_on_enemy_died_signal)
 	wave_enemies_alive += 1
 	return enemy
+
 
 ## Позиция спавна: на краю арены, не ближе 240px к скауту (сидированный RNG).
 func _spawn_position() -> Vector2:
@@ -214,66 +293,100 @@ func _spawn_position() -> Vector2:
 			return pos
 	return Vector2(_combat_rng.randf_range(80.0, 1200.0), _combat_rng.randf_range(140.0, 640.0))
 
+
 ## Жужжание роя: маленькое сидированное отклонение направления (Блок 3).
 func combat_wobble() -> Vector2:
 	return Vector2(_combat_rng.randf_range(-0.12, 0.12), _combat_rng.randf_range(-0.12, 0.12))
 
-## Снаряд стрелка: спавнится в дереве арены, летит на скаута. source_id —
-## стрелок (атрибуция урона, ревью T-03b).
+
+## Снаряд стрелка: спавнится в дереве арены, летит на скаута.
 func spawn_projectile(origin: Vector2, dir: Vector2, amount: int, source_id: int = 0) -> void:
 	var projectile := Projectile.new()
 	add_child(projectile)
 	projectile.setup(origin, dir, amount, source_id, get_parameter("projectile_speed", 340.0))
 
-## Отдача от попадания снаряда (Блок 3): число урона + частицы + тряска,
-## как у мели-попадания (консистентность ощущения, ревью T-03b).
+
 func on_projectile_hit(at: Vector2, amount: int) -> void:
 	_spawn_damage_number(at, str(amount))
 	_spawn_hit_particles(at)
 	emit_feedback(at, 0.3, 0.03)
 
-## Дроп при убийстве (T-03b Блок 2): 1–3 осколка + 15% шанс лечения +10 HP.
-## Весь RNG — сидированный (_combat_rng), контракт ADR-004.
+
 func _spawn_drops(at: Vector2, is_elite: bool = false) -> void:
-	# Элитный враг даёт дроп ×2.
 	var count: int = _combat_rng.randi_range(1, 3) * (2 if is_elite else 1)
 	for i: int in count:
 		_spawn_shard(at, MaterialShard.Kind.MATERIAL)
 	if _combat_rng.randf() < 0.15:
 		_spawn_shard(at, MaterialShard.Kind.HEAL)
 
+
 func _spawn_shard(at: Vector2, shard_kind: int) -> void:
 	var shard := MaterialShard.new()
 	add_child(shard)
-	# Разброс спавна и начальный импульс — геймплейный RNG: сидированный.
 	var scatter: Vector2 = Vector2(_combat_rng.randf_range(-120.0, 120.0), _combat_rng.randf_range(-80.0, 80.0))
 	shard.setup(self, shard_kind, at, scatter)
 
-## Подхват осколка: счётчик + эффект, виден сразу.
+
 func collect_material(_shard: Node) -> void:
 	materials += 1
 	materials_label.text = "Материалы: %d" % materials
 	_spawn_hit_particles(_shard.global_position)
 
-## Подхват лечения: +10 HP, эффект.
+
 func collect_heal(shard: Node) -> void:
 	if scout.has_node("HealthComponent"):
 		scout.get_node("HealthComponent").heal(10)
 	_spawn_damage_number(shard.global_position, "+10", Color(0.49, 1.0, 0.69))
 	_spawn_hit_particles(shard.global_position)
 
+
+## Смерть скаута. Вызывается сигналом died(emitter) (Signal Up, техдолг T-04).
+func _on_scout_died_signal(_emitter: Node) -> void:
+	notify_scout_died()
+
+
 func notify_scout_died() -> void:
 	if scout_dead:
 		return
 	scout_dead = true
 	death_label.visible = true
-	status_label.text = "Скаут погиб — R перезапускает бой (без T-04 death-loss)"
+	if node_mode == NodeMode.DEBUG:
+		status_label.text = "Скаут погиб — R перезапускает бой (без T-04 death-loss)"
+	else:
+		status_label.text = "Скаут погиб — потери по ADR-002"
+		_emit_death_deferred()
+
+
+## Смерть в забеге заканчивает экспедицию (ADR-002). Пауза, чтобы игрок увидел
+## гибель, затем scout_died -> ExtractionSystem -> хаб.
+func _emit_death_deferred() -> void:
+	await get_tree().create_timer(1.0).timeout
+	if not is_instance_valid(self):
+		return
+	EventBus.scout_died.emit(node_index)
+
+
+## HP скаута из забега (переживает узлы): восстановить после повторного входа.
+func _restore_scout_hp() -> void:
+	if not GameState.has_run():
+		return
+	var run := GameState.current_run
+	if run.scout_hp <= 0:
+		return
+	scout_health.current = clampi(run.scout_hp, 1, int(scout_health.maximum))
+	scout_health.health_changed.emit(int(scout_health.current), int(scout_health.maximum))
+
 
 func _unhandled_input(event: InputEvent) -> void:
+	# DEBUG-режим: R — рестарт, Esc — в хаб. В забеге панический выход посреди
+	# боя невозможен (ADR-007): только победа или смерть.
+	if node_mode != NodeMode.DEBUG:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and scout_dead:
 		get_tree().reload_current_scene()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_tree().change_scene_to_file("res://scenes/main/hub_screen.tscn")
+
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color("#09131c"))

@@ -138,21 +138,25 @@ Greybox-телеграф: смена цвета врага + рост масшт
 
 Разделение hitbox/hurtbox — по `godot-47-supplement.md` §7. Правило: **hurtbox только принимает, hitbox только наносит**; один узел не совмещает роли.
 
-## 7. AttackData
+## 7. DamageData
 
-Контракт передачи урона. Не `int`, а ресурс — иначе i-frames, источник и отбрасывание расползутся по сигнатурам.
+Контракт передачи урона. Не `int`, а объект — иначе i-frames, источник и отбрасывание расползутся по сигнатурам.
+
+> **2026-08-09 (T-04, техдолг):** имя унифицировано — код и спека используют одно имя `DamageData` (в ранней редакции спеки было `AttackData`, код уже жил на `DamageData`).
 
 ```gdscript
-# scripts/combat/attack_data.gd
-class_name AttackData extends RefCounted
+# scripts/combat/damage_data.gd
+class_name DamageData extends RefCounted
+
+enum AttackType { MELEE = 1, RANGED = 2 }
 
 var amount: int = 0
-var source_id: String = ""      # стабильный runtime-ID атакующего
+var source_id: int = 0          # instance_id атакующего (стабильный runtime-ID)
 var knockback: Vector2 = Vector2.ZERO
-var is_projectile: bool = false
+var attack_type: AttackType = AttackType.MELEE
 ```
 
-`Hurtbox.take_hit(data: AttackData) -> void` — единственный путь урона в игре. `CombatDirector` подписан на попадания и владеет смертью и наградой; сами сущности своей смертью не распоряжаются («call down, signal up», `production-and-ai-workflow-supplement.md` §7.1).
+`Hurtbox.take_attack(data: DamageData) -> bool` — единственный путь урона в игре; `true`, если урон списан (не съеден i-frames). `CombatDirector` подписан на попадания и владеет смертью и наградой; сами сущности своей смертью не распоряжаются («call down, signal up», `production-and-ai-workflow-supplement.md` §7.1).
 
 ## 8. Награды за узел
 
@@ -187,7 +191,7 @@ var is_projectile: bool = false
 
 - [ ] Разведчик двигается по WASD/стрелкам, стреляет, дэшит; дэш даёт неуязвимость ровно на 0.18 c.
 - [ ] Преследователь проходит все 5 состояний; телеграф видим и **не только цветом**.
-- [ ] Урон идёт исключительно через `Hurtbox.take_hit(AttackData)` — проверяется грепом на прямые `hp -=`.
+- [ ] Урон идёт исключительно через `Hurtbox.take_attack(DamageData)` — проверяется грепом на прямые `hp -=`.
 - [ ] Смерть врага и смерть разведчика обрабатывает `CombatDirector`, не сами сущности.
 - [ ] Боевой узел проходится за 60–120 c при обычной игре (замер на 5 прогонах, медиана).
 - [ ] **Кузница ур.2: снаряд пробивает первого врага и наносит урон второму.** Тест — арена

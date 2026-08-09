@@ -7,7 +7,8 @@ extends Node
 ## подняты — а проверять надо именно их.
 
 const EXPECTED_AUTOLOADS: Array[String] = [
-	"EventBus", "SeedService", "GameState", "SaveManager", "SceneRouter"
+	"EventBus", "SeedService", "GameState", "SaveManager", "SceneRouter",
+	"ExpeditionController", "ExtractionSystem"
 ]
 const TEST_SLOT: int = 2
 const BACKUP_SLOT: int = 1

@@ -7,6 +7,10 @@ extends Node
 ## Run: godot --headless --path . res://tests/combat_smoke.tscn
 
 func _ready() -> void:
+	# Дефолты арены читаются из SettingsStore (F1-панель, состояние переживает
+	# рестарт). Для детерминизма смоука сбрасываем настройки ДО инстанса арены,
+	# иначе сдвинутые владельцем ползунки роняют ассерты дефолтов.
+	DirAccess.remove_absolute(SettingsStore.PATH)
 	var arena_scene: PackedScene = load("res://scenes/combat/combat_arena.tscn")
 	var arena: Node2D = arena_scene.instantiate()
 	add_child(arena)

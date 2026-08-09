@@ -11,6 +11,10 @@ const DEATH_FADE: float = 0.28
 const HIT_FLASH_SECONDS: float = 0.1
 const ENEMY_LAYER: int = 8  # Hurtbox врага (мели-хёртбокс скаута ищет его)
 
+## Смерть врага (Signal Up, техдолг T-04): арена подписывается при спавне
+## вместо того, чтобы враг вызывал её метод напрямую.
+signal died(emitter: Node)
+
 ## Множители элитного аффикса (контракт ТЗ: HP×2.5 / скорость×1.5 / урон×1.6).
 const ELITE_HP_MULT: float = 2.5
 const ELITE_SPEED_MULT: float = 1.5
@@ -24,6 +28,8 @@ var arena: Node
 var target: Node
 var dead: bool = false
 var is_elite: bool = false
+## Множитель глубины K(d) (SPEC-04 §4): в забеге HP и урон растут с глубиной узла.
+var depth_mult: float = 1.0
 var hit_flash: float = 0.0
 var death_fade: float = 0.0
 var _last_hp: int = -1
@@ -45,18 +51,23 @@ func _init() -> void:
 	hurtbox.add_child(shape)
 	add_child(hurtbox)
 
-## Вызывается ареной после добавления в дерево: arena, цель, элитность.
-func setup_enemy(arena_node: Node, t: Node, elite: bool) -> void:
+## Вызывается ареной после добавления в дерево: arena, цель, элитность,
+## множитель глубины K(d) (SPEC-04 §4, T-04).
+func setup_enemy(arena_node: Node, t: Node, elite: bool, depth: float = 1.0) -> void:
 	arena = arena_node
 	target = t
 	is_elite = elite
+	depth_mult = depth
 	health.health_changed.connect(_on_enemy_health_changed)
 	health.died.connect(_on_enemy_died)
 	_last_hp = health.current
 	# Элитный аффикс: HP ×2.5 (скорость/урон применяются в eff_speed/eff_damage).
 	if is_elite:
 		health.set_maximum(maxi(1, roundi(health.maximum * ELITE_HP_MULT)))
-		health.current = health.maximum
+	# Глубина узла: HP × K(d).
+	if depth_mult != 1.0:
+		health.set_maximum(maxi(1, roundi(health.maximum * depth_mult)))
+	health.current = health.maximum
 	queue_redraw()
 
 func in_despair() -> bool:
@@ -69,9 +80,9 @@ func eff_speed(base: float) -> float:
 		s *= DESPAIR_SPEED_MULT
 	return s
 
-## Итоговый урон: базовый × элита (отчаяние даёт только скорость и кулдаун).
+## Итоговый урон: базовый × элита × глубина K(d) (отчаяние — только скорость и кулдаун).
 func eff_damage(base: float) -> float:
-	return base * (ELITE_DAMAGE_MULT if is_elite else 1.0)
+	return base * (ELITE_DAMAGE_MULT if is_elite else 1.0) * depth_mult
 
 ## Кулдаун атаки с учётом отчаяния (−30%).
 func eff_cooldown(base: float) -> float:
@@ -98,7 +109,7 @@ func _on_enemy_died() -> void:
 		return
 	dead = true
 	death_fade = DEATH_FADE
-	arena.notify_enemy_died(self)
+	died.emit(self)
 	queue_redraw()
 
 ## HealthComponent цели (runtime-враги и скаут могут называться по-разному).

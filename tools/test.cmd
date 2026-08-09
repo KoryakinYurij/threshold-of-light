@@ -1,5 +1,6 @@
 @echo off
-rem Прогон проверок каркаса (run_tests.tscn) и смоук-теста боя (combat_smoke.tscn).
+rem Прогон проверок: каркас (run_tests.tscn) -> смоук боя (combat_smoke.tscn) -> 
+rem смоук экспедиции (expedition_smoke.tscn) -> GUT-тесты графа (tests/unit, SPEC-03 §5).
 rem Сначала импорт: новые скрипты с class_name должны попасть в кэш, иначе
 rem «Could not find type ...» (см. build.cmd, шаг [1/3]).
 rem Ненулевой код возврата = красный тест.
@@ -17,6 +18,12 @@ call "%GODOT%" --headless --path . res://tests/run_tests.tscn
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" goto :done
 call "%GODOT%" --headless --path . res://tests/combat_smoke.tscn
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" goto :done
+call "%GODOT%" --headless --path . res://tests/expedition_smoke.tscn
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" goto :done
+call "%GODOT%" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gexit
 set "RC=%ERRORLEVEL%"
 :done
 popd

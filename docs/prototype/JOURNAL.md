@@ -252,3 +252,30 @@
 - `from → to` direction mismatch: 0.
 - Validator: `ИТОГ: OK`.
 - Smoke: `ИТОГ: OK`, page errors: 0; проверены direct-only соседи, отсутствие транзитивных карточек, dim линий/стрелок и Flow mode.
+
+
+---
+
+## 2026-08-09 — T-04: Экспедиция (граф маршрутов, карта, эвакуация, guardian, сейв-точки)
+
+**Сделано:**
+- **RouteGraph** (`scripts/expedition/route_graph.gd`): чистый RefCounted-генератор 7 рядов / 12–17 узлов, веса типов, инварианты G1–G8, детерминированная сериализация. G8 калиброван: ELITE только в предпоследнем ряду (G5 запрещает ELITE подряд по пути, без этого ряд d+1 не догоняет среднюю ряда d; GUARDIAN с базой 6 догоняет всегда) — SPEC-03 §4 «при калибровке пересматривается».
+- **EncounterDefinition + DefinitionLoader + `data/`**: JSON-таблицы встреч с `.gdignore` (ADR-006), `SeedService.derive_seed` как единая деривация.
+- **CombatTuning Resource**: параметры тюнинга вынесены из `combat_arena.gd` (техдолг), диапазоны — единый источник `ranges()`.
+- **Бой**: K(d) масштабирование, режимы узлов COMBAT/ELITE/GUARDIAN, награды → `node_cleared`, смерть → `scout_died`, `notify_*_died` → сигналы EventBus, `scout_hp` в RunState.
+- **Guardian** (`scenes/combat/guardian.gd`): ×3 HP, новый телеграфируемый паттерн-рывок, свой силуэт (Q-13).
+- **ExpeditionMap** (`scenes/expedition/`): сцена + контроллер карты, весь граф, кликабельные дети, эвакуация после ≥2 узлов.
+- **Сейв-точки**: node_cleared / extraction / death / hub + `RunState.current_node_type`.
+- **Техдолг**: UID `main_menu.tscn` зафиксирован, `AttackData → DamageData` (SPEC-04 §7), хаб: кнопка «Экспедиция».
+- **Тесты**: `tests/unit/test_route_graph.gd` (GUT 9.7.1 в `addons/`), `tests/expedition_smoke.gd`; `test.cmd` расширен (import → run_tests → combat_smoke → expedition_smoke → GUT).
+
+**Проверено на Windows (headless, Godot 4.7.1):**
+- run_tests: 79 проверок, 0 провалов.
+- combat_smoke: 25 проверок, 0 провалов.
+- GUT (6 тестов, 1000+ сидов, 12960 ассертов): all passed.
+- expedition_smoke: 20 проверок, 0 провалов.
+- headless 60+ секунд: 0 SCRIPT ERROR.
+
+**Осталось:**
+- Полный прогон 10 000 сидов перед этапным релизом (SPEC-03 §5, не на каждый коммит).
+- Визуальная проверка карты/guardian-паттерна руками владельца.

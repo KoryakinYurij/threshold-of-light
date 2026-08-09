@@ -1,0 +1,62 @@
+{
+	"combat": {
+		"display_name": "Бой",
+		"threat": "2 врага",
+		"composition": ["Pursuer", "Swarm"],
+		"enemy_count": 2,
+		"elite_count": 0,
+		"materials": [6, 10],
+		"unstable_loot": [0, 0],
+		"memories": [0, 0]
+	},
+	"elite": {
+		"display_name": "Элита",
+		"threat": "вероятна элитка",
+		"composition": ["Pursuer", "Swarm", "Shooter"],
+		"enemy_count": 3,
+		"elite_count": 1,
+		"materials": [10, 15],
+		"unstable_loot": [3, 6],
+		"memories": [0, 1]
+	},
+	"guardian": {
+		"display_name": "Страж",
+		"threat": "страж порога",
+		"composition": ["Guardian"],
+		"enemy_count": 1,
+		"elite_count": 0,
+		"materials": [20, 30],
+		"unstable_loot": [8, 12],
+		"memories": [1, 1]
+	},
+	"resource": {
+		"display_name": "Залежь",
+		"threat": "материалы",
+		"composition": [],
+		"enemy_count": 0,
+		"elite_count": 0,
+		"materials": [12, 18],
+		"unstable_loot": [0, 0],
+		"memories": [0, 0]
+	},
+	"event": {
+		"display_name": "Событие",
+		"threat": "событие",
+		"composition": [],
+		"enemy_count": 0,
+		"elite_count": 0,
+		"materials": [0, 5],
+		"unstable_loot": [0, 0],
+		"memories": [0, 0]
+	},
+	"camp": {
+		"display_name": "Лагерь",
+		"threat": "лагерь",
+		"composition": [],
+		"enemy_count": 0,
+		"elite_count": 0,
+		"materials": [0, 5],
+		"unstable_loot": [0, 0],
+		"memories": [0, 0]
+	}
+}

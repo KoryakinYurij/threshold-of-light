@@ -12,10 +12,14 @@ extends Node
 # --- Навигация ---
 ## Меню запустило игру. Слот, с которого играем (0..2).
 signal game_started(slot: int)
+## DEBUG (T-04): вход в бой идёт через карту экспедиции, кнопки хаба больше нет.
+## Сигнал оставлен как точка входа для отладки (SceneRouter всё ещё слушает).
 signal combat_requested()
 signal expedition_requested()
+signal expedition_started(master_seed: int)
 signal node_entered(node_index: int, node_type: int)
 signal node_cleared(node_index: int, rewards: Dictionary)
+signal extraction_requested()
 signal extraction_completed(rewards: Dictionary)
 signal scout_died(node_index: int)
 signal returned_to_hub()

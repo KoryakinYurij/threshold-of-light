@@ -26,6 +26,8 @@ SeedService="*res://scripts/core/seed_service.gd"
 GameState="*res://scripts/core/game_state.gd"
 SaveManager="*res://scripts/persistence/save_manager.gd"
 SceneRouter="*res://scripts/core/scene_router.gd"
+ExpeditionController="*res://scripts/expedition/expedition_controller.gd"
+ExtractionSystem="*res://scripts/expedition/extraction_system.gd"
 
 [display]
 

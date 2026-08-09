@@ -9,6 +9,10 @@ const ATTACK_COOLDOWN: float = 0.25
 const MELEE_OFFSET: float = 38.0
 const MELEE_RANGE: float = 38.0
 
+## Смерть скаута (Signal Up, техдолг T-04): арена подписывается в _ready,
+## скаут не вызывает методы арены напрямую.
+signal died(emitter: Node)
+
 var arena: Node
 var last_direction: Vector2 = Vector2.RIGHT
 var dash_direction: Vector2 = Vector2.RIGHT
@@ -25,10 +29,10 @@ var input_buffer: Array[Dictionary] = []
 
 func _ready() -> void:
 	arena = get_parent()
-	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
 	# scout_hp читается после arena._ready (дети ready-ятся раньше родителя),
 	# поэтому применяется отложенно и повторно при изменении ползунка.
+	# HP-лейбл вешает сама арена (health_changed -> notify_scout_hp, Signal Up).
 	arena.tuning_changed.connect(_on_tuning_changed)
 	call_deferred("_apply_max_hp")
 	queue_redraw()
@@ -89,14 +93,11 @@ func _attack() -> void:
 	arena.emit_feedback(global_position, 0.25, 0.0)
 	queue_redraw()
 
-func _on_health_changed(current: int, maximum: int) -> void:
-	arena.notify_scout_hp(current, maximum)
-
 func _on_died() -> void:
 	if dead:
 		return
 	dead = true
-	arena.notify_scout_died()
+	died.emit(self)
 	queue_redraw()
 
 func _consume(action: String) -> bool:

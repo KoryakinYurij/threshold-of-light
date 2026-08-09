@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://bq6v0xmainmenu"]
+[gd_scene load_steps=2 format=3 uid="uid://mcjmf"]
 
 [ext_resource type="Script" path="res://scenes/main/main_menu.gd" id="1_main"]
 
