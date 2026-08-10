@@ -6,7 +6,7 @@ extends Node
 ## Маршруты — SPEC-01 §3 + T-04 (карта экспедиции). Магическое число
 ## node_type == 0 заменено на константы RouteGraph.NodeType (техдолг T-04).
 
-const HUB_SCENE: String = "res://scenes/main/hub_screen.tscn"
+const HUB_SCENE: String = "res://scenes/hub/hub_screen.tscn"
 const EXPEDITION_MAP_SCENE: String = "res://scenes/expedition/expedition_map.tscn"
 const COMBAT_ARENA_SCENE: String = "res://scenes/combat/combat_arena.tscn"
 
@@ -27,6 +27,7 @@ func _ready() -> void:
 	EventBus.extraction_completed.connect(func(_rewards: Dictionary) -> void: _goto(HUB_SCENE))
 	EventBus.scout_died.connect(func(_index: int) -> void: _goto(HUB_SCENE))
 	EventBus.returned_to_hub.connect(func() -> void: _goto(HUB_SCENE))
+	EventBus.hub_requested.connect(func() -> void: _goto(HUB_SCENE))
 
 
 func _on_game_started(_slot: int) -> void:

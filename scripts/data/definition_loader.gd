@@ -6,6 +6,13 @@ class_name DefinitionLoader extends RefCounted
 
 const ENCOUNTERS_PATH: String = "res://data/encounters/encounters.json"
 
+static func load_module(path: String) -> ModuleDefinition:
+	var data: Dictionary = _read_json(path)
+	if data.is_empty():
+		push_warning("DefinitionLoader: %s не прочитан или пуст" % path)
+		return ModuleDefinition.new()
+	return ModuleDefinition.from_dict(data)
+
 ## Карта node_type -> EncounterDefinition.
 static func load_encounters() -> Dictionary:
 	var result: Dictionary = {}

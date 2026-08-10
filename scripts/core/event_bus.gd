@@ -25,8 +25,10 @@ signal scout_died(node_index: int)
 signal returned_to_hub()
 
 # --- Хаб ---
+signal hub_requested()
 signal module_built(module_id: String, level: int)
 signal module_upgrade_requested(module_id: String)
+signal module_upgraded(module_id: String, new_level: int)
 
 # --- Персистентность ---
 ## reason: "hub" | "node_cleared" | "extraction" | "death" (SPEC-01 §6).

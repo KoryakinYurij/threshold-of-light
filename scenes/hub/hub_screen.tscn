@@ -1,0 +1,117 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/hub/hub_screen.gd" id="1_hub_screen"]
+[ext_resource type="Script" path="res://scripts/hub/module_system.gd" id="2_module_system"]
+
+[sub_resource type="Gradient" id="Gradient_light"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_light"]
+gradient = SubResource("Gradient_light")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="HubScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hub_screen")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.12, 1)
+
+[node name="ModuleSystem" type="Node" parent="."]
+script = ExtResource("2_module_system")
+
+[node name="Lighthouse" type="Node2D" parent="."]
+position = Vector2(640, 360)
+
+[node name="LighthouseSprite" type="ColorRect" parent="Lighthouse"]
+offset_left = -30.0
+offset_top = -30.0
+offset_right = 30.0
+offset_bottom = 30.0
+color = Color(0.95, 0.85, 0.5, 1)
+
+[node name="LighthouseLight" type="PointLight2D" parent="Lighthouse"]
+blend_mode = 0
+color = Color(1, 0.9, 0.6, 1)
+energy = 1.5
+texture = SubResource("GradientTexture2D_light")
+texture_scale = 2.0
+
+[node name="Sockets" type="Node2D" parent="."]
+position = Vector2(640, 360)
+
+[node name="Socket0" type="Marker2D" parent="Sockets"]
+unique_name_in_owner = true
+position = Vector2(-250, 0)
+
+[node name="Socket1" type="Marker2D" parent="Sockets"]
+unique_name_in_owner = true
+position = Vector2(250, 0)
+
+[node name="Socket2" type="Marker2D" parent="Sockets"]
+unique_name_in_owner = true
+position = Vector2(0, -200)
+
+[node name="Socket3" type="Marker2D" parent="Sockets"]
+unique_name_in_owner = true
+position = Vector2(0, 200)
+
+[node name="ResourcePanel" type="Control" parent="."]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 300.0
+offset_bottom = 100.0
+
+[node name="VBox" type="VBoxContainer" parent="ResourcePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LabelMaterials" type="Label" parent="ResourcePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Материалы: 0"
+
+[node name="LabelMemories" type="Label" parent="ResourcePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Память: 0"
+
+[node name="BtnExpedition" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -80.0
+offset_right = 110.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 18
+text = "Экспедиция"

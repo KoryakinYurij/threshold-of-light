@@ -12,6 +12,12 @@ var profile: ProfileState = null
 var hub: HubState = null
 var current_run: RunState = null
 
+var hub_state: HubState:
+	get: return hub
+
+var profile_state: ProfileState:
+	get: return profile
+
 
 func _ready() -> void:
 	reset()

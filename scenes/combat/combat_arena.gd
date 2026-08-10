@@ -52,6 +52,7 @@ var _node_cleared_emitted: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_apply_hub_modules()
 	load_tuning()
 	_encounters = DefinitionLoader.load_encounters()
 	_detect_node_context()
@@ -70,6 +71,25 @@ func _ready() -> void:
 	if GameState.has_run() and GameState.current_run.scout_hp > 0:
 		call_deferred("_restore_scout_hp")
 	queue_redraw()
+
+
+func _apply_hub_modules() -> void:
+	if GameState.hub == null:
+		return
+	var forge_level: int = GameState.hub.modules.get("forge_of_form", 0)
+	if forge_level > 0:
+		var def: ModuleDefinition = DefinitionLoader.load_module("res://data/hub_modules/forge_of_form.json")
+		if def != null and forge_level <= def.max_level and idx_valid(def, forge_level - 1):
+			var idx: int = forge_level - 1
+			var sc: Scout = scout as Scout
+			if sc != null:
+				sc.projectile_pierce = def.projectile_pierce[idx]
+				sc.projectile_cooldown = def.projectile_cooldown[idx]
+				sc.projectile_bounces = def.projectile_bounces[idx]
+
+
+func idx_valid(def: ModuleDefinition, idx: int) -> bool:
+	return idx >= 0 and idx < def.projectile_pierce.size() and idx < def.projectile_cooldown.size() and idx < def.projectile_bounces.size()
 
 
 func load_tuning() -> void:
@@ -306,6 +326,13 @@ func spawn_projectile(origin: Vector2, dir: Vector2, amount: int, source_id: int
 	projectile.setup(origin, dir, amount, source_id, get_parameter("projectile_speed", 340.0))
 
 
+## Снаряд разведчика (T-05): пробитие и рикошет по уровню Кузницы.
+func spawn_scout_projectile(origin: Vector2, dir: Vector2, amount: int, pierce: int = 0, bounces: int = 0) -> void:
+	var projectile := ScoutProjectile.new()
+	add_child(projectile)
+	projectile.setup_scout_projectile(self, origin, dir, amount, pierce, bounces)
+
+
 func on_projectile_hit(at: Vector2, amount: int) -> void:
 	_spawn_damage_number(at, str(amount))
 	_spawn_hit_particles(at)
@@ -385,7 +412,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and scout_dead:
 		get_tree().reload_current_scene()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		get_tree().change_scene_to_file("res://scenes/main/hub_screen.tscn")
+		EventBus.hub_requested.emit()
 
 
 func _draw() -> void:

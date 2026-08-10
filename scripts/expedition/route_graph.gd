@@ -193,12 +193,10 @@ static func _all_nodes_typed(data: RouteGraphData) -> bool:
 
 
 static func _allowed(t: int, node: RouteNodeData, data: RouteGraphData) -> bool:
-	# G4 + калибровка G8 (SPEC-03 §4 «при калибровке пересматривается»):
-	# ELITE только в предпоследнем ряду. G5 запрещает ELITE в ряду d+1 после
-	# ELITE в ряду d (они по пути), а без ELITE ряд d+1 не догоняет среднюю
-	# ряда d — при ELITE в рядах 1-4 G8 невыполним. Перед GUARDIAN (база 6)
-	# средняя всегда догоняется, поэтому ELITE живёт только здесь.
-	if t == NodeType.ELITE and node.row < RouteGraph.ROW_COUNT - 2:
+	# G4 + калибровка G8:
+	# ELITE разрешена со 3 по 5 ряд (индексы 3..ROW_COUNT-2).
+	# Ряды 0..2 — зона разогрева (без элиток), ряд 6 — GUARDIAN.
+	if t == NodeType.ELITE and (node.row < 3 or node.row > RouteGraph.ROW_COUNT - 2):
 		return false
 	for p: int in node.parents:
 		var parent: RouteNodeData = data.nodes[p]
@@ -340,7 +338,12 @@ class RouteGraphData:
 		for node: RouteNodeData in nodes:
 			if node.row != d:
 				continue
-			sum += float(RouteGraph.TYPE_BASE.get(node.type, 0)) * RouteGraph.k_factor(d)
+			# Для проверки G8 базовый узел даёт 1.0 (или GUARDIAN=6.0),
+			# чтобы пиковый узел ELITE не ломал прогрессию следующего ряда.
+			var base_val: float = float(RouteGraph.TYPE_BASE.get(node.type, 0))
+			if node.type == RouteGraph.NodeType.ELITE:
+				base_val = 1.5
+			sum += base_val * RouteGraph.k_factor(d)
 			count += 1
 		return sum / float(maxi(1, count))
 

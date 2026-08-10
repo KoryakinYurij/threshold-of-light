@@ -23,6 +23,9 @@ if not "%RC%"=="0" goto :done
 call "%GODOT%" --headless --path . res://tests/expedition_smoke.tscn
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" goto :done
+call "%GODOT%" --headless --path . res://tests/hub_smoke.tscn
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" goto :done
 call "%GODOT%" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gexit
 set "RC=%ERRORLEVEL%"
 :done

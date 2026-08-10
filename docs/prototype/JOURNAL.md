@@ -279,3 +279,20 @@
 **Осталось:**
 - Полный прогон 10 000 сидов перед этапным релизом (SPEC-03 §5, не на каждый коммит).
 - Визуальная проверка карты/guardian-паттерна руками владельца.
+
+---
+
+## 2026-08-10 — T-05: Хаб и экономика (хаб-экран, модуль, петля замкнута)
+
+**Сделано:**
+- **Сигналы EventBus**: добавлены `hub_requested`, `module_upgrade_requested`, `module_upgraded`.
+- **ModuleDefinition** (`scripts/hub/module_definition.gd`): Resource-класс и `from_dict` парсинг JSON с кастами типов (ADR-003).
+- **JSON-данные** (`data/hub_modules/forge_of_form.json` + `.gdignore`): Кузница Формы с 3 уровнями, trade-offs (cooldown 0.35->0.42->0.47, pierce 0->1->3, bounces 0->0->1) и стоимостями.
+- **ModuleSystem & HubModuleView**: модуль `ModuleSystem` обрабатывает списание ресурсов и апгрейд; `HubModuleView` — карточка с уровнями, цветом и кнопкой апгрейда.
+- **HubScreen** (`scenes/hub/hub_screen.tscn` + `hub_screen.gd`): постоянный экран хаба с маяком, PointLight2D (additive, без glow), сокетами 0-3, панелью ресурсов и кнопкой экспедиции.
+- **Интеграция с боем** (`scout_projectile.gd`, `scout.gd`, `combat_arena.gd`): параметры Кузницы применяются к снаряду скаута (пробитие и рикошет от стен).
+- **Роутинг и тесты**: SceneRouter ведёт эвакуацию/смерть в хаб; создан `tests/hub_smoke.gd` (5/5 ассертов); `tools/test.cmd` обновлён.
+
+**Осталось:**
+- Проверить цепочку `tools/test.cmd` и визуальный геймплей хаб->экспедиция->хаб на Windows.
+

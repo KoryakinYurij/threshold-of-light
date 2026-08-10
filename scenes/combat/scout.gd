@@ -24,6 +24,10 @@ var dead: bool = false
 var attack_flash: float = 0.0
 var input_buffer: Array[Dictionary] = []
 
+var projectile_cooldown: float = 0.35
+var projectile_pierce: int = 0
+var projectile_bounces: int = 0
+
 @onready var health: HealthComponent = $HealthComponent
 @onready var melee: MeleeHitbox = $MeleeHitbox
 
@@ -87,10 +91,13 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _attack() -> void:
-	attack_cooldown_left = ATTACK_COOLDOWN
+	attack_cooldown_left = projectile_cooldown
 	attack_flash = 0.12
 	melee.activate(ATTACK_DAMAGE, last_direction * 80.0)
-	arena.emit_feedback(global_position, 0.25, 0.0)
+	if arena != null and arena.has_method("spawn_scout_projectile"):
+		arena.spawn_scout_projectile(global_position, last_direction, ATTACK_DAMAGE, projectile_pierce, projectile_bounces)
+	if arena != null and arena.has_method("emit_feedback"):
+		arena.emit_feedback(global_position, 0.25, 0.0)
 	queue_redraw()
 
 func _on_died() -> void:
