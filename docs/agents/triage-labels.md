@@ -1,6 +1,9 @@
 # Triage labels
 
-The five canonical triage roles:
+> Legacy GitHub reference. The canonical local tracker uses ticket frontmatter;
+> these labels are retained only for historical Issues and external references.
+
+The five historical triage roles:
 
 | Label | Role |
 |---|---|

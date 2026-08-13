@@ -296,3 +296,16 @@
 **Осталось:**
 - Проверить цепочку `tools/test.cmd` и визуальный геймплей хаб->экспедиция->хаб на Windows.
 
+---
+
+## 2026-08-12 — Профили AI-агентов для прототипа (документация, без регистрации)
+
+**Сделано:**
+- Создана папка `docs/ai-agents/` с 4 спроектированными профилями (`godot-architect`, `godot-game-dev`, `godot-tester`, `godot-build-engineer`) и 4 встроенными (`mavis`, `general`, `coder`, `verifier`).
+- Файлы: `README.md` (карта + чеклист для независимого ревьюера), `decisions.md` (источники: Anthropic subagents, orchestrator-worker, GodotPrompter, Waltermire 17 agents, Rajiv Prab 13-step workflow), `patterns.md` (8 паттернов оркестрации), `setup.md` (команды MiniMax).
+
+**Осталось:**
+- Проверка с независимым агентом (по чеклисту в `README.md`).
+- Создание 4 профилей через `mavis agent create` (команды в `setup.md`) — только после одобрения.
+- `JOURNAL.md` запись о финальном создании профилей (отдельный тикет).
+

@@ -6,7 +6,7 @@
 - **Language:** GDScript 2.0 (static typing)
 - **Renderer:** Compatibility
 - **License:** MIT
-- **Status:** Pre-production, documentation phase
+- **Status:** Phase 1 Greybox; T-05 implementation is recorded complete, visual loop verification and handoff remain. See `CONTEXT.md` and `MAP.md`.
 
 ## Quick summary
 
@@ -14,9 +14,34 @@
 
 ## Documentation
 
-- `docs/prompt_hub_expeditions_professional.md` — исходный продуктовый и технический промт
-- `docs/adr/` — архитектурные решения
-- `CONTEXT.md` — доменный язык и архитектурные правила проекта
+- [`MAP.md`](MAP.md) — локальная Wayfinder-карта решений.
+- [`CONTEXT.md`](CONTEXT.md) — доменный язык, архитектурные правила и живой статус.
+- [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) — формат локальных tickets и операции Wayfinder.
+- [`docs/wayfinder/tickets/`](docs/wayfinder/tickets/) — физические decision tickets.
+- [`docs/prototype/PLAN-v0.1-deepseek.md`](docs/prototype/PLAN-v0.1-deepseek.md) — execution roadmap, не tracker решений.
+- [`docs/prototype/JOURNAL.md`](docs/prototype/JOURNAL.md) — хронология проверок и owner observations.
+- [`docs/prompt_hub_expeditions_professional.md`](docs/prompt_hub_expeditions_professional.md) — исходный продуктовый и технический промт.
+- [`docs/adr/`](docs/adr/) — архитектурные решения.
+- [`docs/specs/`](docs/specs/) — контракты систем.
+- [`docs/design/OPEN-QUESTIONS.md`](docs/design/OPEN-QUESTIONS.md) — owner-owned дизайн-развилки.
+- [`docs/research/`](docs/research/) — справочные материалы, не автоматические требования.
+
+## Для нового агента
+
+Канонический маршрут чтения:
+
+1. `AGENTS.md` — границы, ветка, Windows/VPS workflow.
+2. `README.md` — что это за игра и acceptance criteria Phase 1.
+3. `CONTEXT.md` — доменный язык, архитектурные правила и текущий статус.
+4. `MAP.md` — открытые decision tickets и frontier.
+5. `docs/agents/issue-tracker.md` — как claim/resolve локальный ticket.
+6. Связанный ticket из `docs/wayfinder/tickets/`.
+7. Релевантные `docs/specs/` и `docs/adr/`.
+8. `docs/prototype/BUILD.md` и `docs/windows-development.md` — если нужны
+   запуск, тесты или сборка.
+
+Не начинай с `docs/research/`: это справочники. Не ищи рабочие tickets в
+`.scratch/` или GitHub Issues.
 
 ## Architecture
 

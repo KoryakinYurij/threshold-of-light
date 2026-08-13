@@ -77,3 +77,20 @@ See `README.md` for full design doc.
 - Scout visual: human silhouette; greybox uses simple geometry first.
 - Phase 1 readiness audit: `docs/research/phase-1-readiness-audit.md` (2026-07-31) — resolved contradictions, deferred spec gaps.
 - Saves (SaveManager + RunState/ProfileState) are in scope of Phase 1 — see audit, item 2.
+
+## Current status
+
+- **Branch:** `прототип-дипсик`.
+- **Last recorded milestone:** T-05 implementation (2026-08-10); AI-agent
+  documentation was added on 2026-08-12 but the four new MiniMax profiles are
+  not registered.
+- **Current frontier:** owner-facing visual verification of the complete
+  hub → expedition → combat → extraction/death → hub loop, then a handoff-gap
+  review before the next execution cycle.
+- **Decision map:** [`MAP.md`](MAP.md).
+- **Decision tickets:** [`docs/wayfinder/tickets/`](docs/wayfinder/tickets/).
+- **Execution roadmap:** `docs/prototype/PLAN-v0.1-deepseek.md`.
+- **Evidence/history:** `docs/prototype/JOURNAL.md`.
+- **Canonical tracker:** local Markdown Wayfinder files; GitHub Issues are
+  legacy/reference only.
+- **Last status review:** 2026-08-13.

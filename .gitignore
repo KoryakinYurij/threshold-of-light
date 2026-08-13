@@ -22,5 +22,4 @@ exports/
 # Kilo local config (canonical skills live in .agents/skills/)
 .kilo/
 
-# Local scratch area (to-tickets, triage briefs)
-.scratch/
+# Wayfinder tracker is committed: MAP.md + docs/wayfinder/tickets/

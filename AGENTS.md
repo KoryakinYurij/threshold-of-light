@@ -20,8 +20,13 @@ Godot 4.7.1 stable, GDScript, 2D. Ветка `прототип-дипсик` —
 - Дублировать текстом то, что видно в коде, в `git log` или в тестах.
 - Описывать то, чего ещё нет в коде.
 
-Живые документы — правь их, новых не заводи:
-`docs/prototype/PLAN-v0.1-deepseek.md` (план и статус) · `docs/prototype/ANSWERS-v0.1.md` (ответы на дизайн-вопросы) · `docs/prototype/BUILD.md` (сборка) · `CONTEXT.md` (термины) · `README.md` (для человека).
+Живые документы — правь существующие документы, не создавай отчёты-дубликаты:
+`README.md` (для человека) · `CONTEXT.md` (термины и живой статус) · `MAP.md`
+(локальная карта решений) · `docs/wayfinder/tickets/*.md` (decision tickets) ·
+`docs/prototype/PLAN-v0.1-deepseek.md` (execution roadmap) ·
+`docs/prototype/ANSWERS-v0.1.md` (ответы на дизайн-вопросы) ·
+`docs/prototype/BUILD.md` (сборка) · `docs/prototype/JOURNAL.md` (evidence).
+Новые `REPORT-*.md`, `LESSONS-*.md`, `REVIEW-*.md`, `HANDOFF.md` запрещены.
 
 Устаревшее удаляй, а не архивируй: история лежит в `git`.
 
@@ -41,13 +46,18 @@ Godot 4.7.1 stable, GDScript, 2D. Ветка `прототип-дипсик` —
 
 ## Agent skills
 
-### Issue tracker
+### Wayfinder tracker
 
-GitHub Issues in this repository. See `docs/agents/issue-tracker.md`.
+Канонический tracker — `MAP.md` и отдельные файлы
+`docs/wayfinder/tickets/`. Операции claim/block/resolve описаны в
+`docs/agents/issue-tracker.md`. GitHub Issues `#4…#14` — legacy/reference,
+не рабочий источник истины.
 
-### Triage labels
+### Legacy triage labels
 
-Five canonical roles: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`
+относятся к legacy GitHub Issues. Для локального tracker используй frontmatter
+`type`, `mode`, `status`, `assignee`, `blocked_by`.
 
 ### Design questions
 
@@ -55,7 +65,9 @@ Owner-level design forks (mechanics, risk, game feel) live in `docs/design/OPEN-
 
 ### Domain docs
 
-Single-context layout. `CONTEXT.md` + `docs/adr/` for ADRs. See `docs/agents/domain.md`.
+Single-context layout. `CONTEXT.md` + `docs/adr/` for ADRs. See
+`docs/agents/domain.md`. Для нового агента полный порядок чтения начинается с
+`README.md` → `CONTEXT.md` → `MAP.md` → локальный ticket → релевантные SPEC/ADR.
 
 ### Development handbook
 

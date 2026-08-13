@@ -1,6 +1,6 @@
 # 🧭 Аудит готовности Phase 1 (Greybox) — 31.07.2026
 
-> **Статус документа:** research-артефакт (resolved `wayfinder:research`-тикет в терминах `.agents/skills/wayfinder`). Линкуется по имени; выводы распределены по адресам: правила → `CONTEXT.md`, контракты → `docs/adr/`, работа → GitHub Issues.
+> **Статус документа:** research-артефакт (resolved `wayfinder:research`-тикет в терминах `.agents/skills/wayfinder`). Линкуется по имени; выводы распределены по адресам: правила → `CONTEXT.md`, контракты → `docs/adr/`, работа → локальная карта `MAP.md` и tickets. Исторические ссылки на GitHub Issues ниже сохранены как контекст аудита.
 >
 > **Метод:** полное чтение проектных документов (`README.md`, `CONTEXT.md`, `docs/prompt_hub_expeditions_professional.md`, 4 research-документа `docs/research/`, `docs/adr/`, `.agents/skills/`) + независимая интернет-верификация ключевых фактов (см. раздел 4).
 >
@@ -43,16 +43,20 @@
 
 ---
 
-## 3. Пробелы исполнительских спецификаций (НЕ исправляются аудитом — уходят в спеки Phase 1)
+## 3. Пробелы исполнительских спецификаций (состояние на 31.07.2026)
 
-База знаний для этих спецификаций в репо **есть и точна** (см. раздел 5), но до состояния «агенту не приходится думать» каждый пункт Phase 1 должен получить спеку через `/to-spec` и тикеты через `/to-tickets` (GitHub Issues, `ready-for-agent`). Рекомендуемая нарезка спек (по естественным швам):
+На дату аудита база знаний для этих спецификаций в репо **есть и точна** (см.
+раздел 5), но до состояния «агенту не приходится думать» каждый пункт Phase 1
+должен был получить спеку через `/to-spec` и локальный decision ticket через
+`/to-tickets` в `MAP.md`. Текущая маршрутизация — в локальных tickets и
+execution roadmap; список ниже сохраняет исходную нарезку аудита:
 
 1. **Bootstrap & State** — autoload-реестр с порядком инициализации (требование godot-47-supplement §6), смена сцен (MainMenu → HubScreen → ExpeditionMap → CombatArena), поля `GameState/RunState/HubState/ProfileState/SaveEnvelope v1`, сейвы (референс production-supplement §6).
 2. **Hub & Module #1** — выбор единственного модуля (рекомендация: **Кузница Формы ур.1** — зримо меняет правило боя → закрывает acceptance №5), поля `ModuleDefinition`, карточка по шаблону design-supplement §3.4, позиции сокетов.
 3. **Expedition** — `RouteGraph` по инвариантам **G1–G8** (design-supplement §4.2) + тесты §4.3 (седа-контракт из таблицы выше), `ExpeditionController`, экстракция, UI-контракт карты (как игрок выбирает из 2–3 вариантов).
 4. **Combat** — baseline-числа (скорость/HP разведчика, урон и кД снаряда, длительность и i-frames дэша, статы Преследователя, размер арены, 2–3 врага на узел, награды за узлы), матрица коллизий по слоям (World/Player/Enemy/Projectile/Pickup уже заданы в project.godot), контракт `AttackData`.
 
-До запуска агента также нужна разовая инициализация workflow (сама по себе, см. `AGENTS.md`): метки GitHub (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, + `wayfinder:map/research/prototype/grilling/task`), секция «Wayfinding operations» в `docs/agents/issue-tracker.md`, `docs/status.md` (требуется промтами №1/№9 production-supplement §10), скелет `scripts/`, `data/`, `tests/` + GUT 9.7.1 + gdtoolkit.
+Для локального workflow нужна инициализация: `MAP.md`, физические tickets в `docs/wayfinder/tickets/`, секция «Wayfinding operations» в `docs/agents/issue-tracker.md`, `CONTEXT.md` → `Current status`, а также скелет `scripts/`, `data/`, `tests/` + GUT 9.7.1 + gdtoolkit.
 
 ---
 
@@ -98,10 +102,14 @@
 - `docs/research/design-and-release-supplement.md` — §2.3: ссылка на ADR-002; §4.3: седа-контракт CI/full.
 - `AGENTS.md` — «74 audited skills» → «50 curated Godot 4.5+ skills».
 
-## 7. Отложено (следующий шаг — по выбору владельца)
+## 7. Отложено на момент аудита / текущая маршрутизация
 
-- Инициализация workflow: метки GitHub, секция «Wayfinding operations» в `docs/agents/issue-tracker.md`, `docs/status.md`.
-- 4 спеки (`/to-spec`) + тикеты (`/to-tickets`) по разделу 3 → GitHub Issues с `ready-for-agent`.
+> Список ниже был отложен на дату аудита 31.07.2026. После перехода на
+> локальный Wayfinder 13.08.2026 актуальные решения и remaining gaps живут в
+> `MAP.md` и `docs/wayfinder/tickets/`; не создавайте для них GitHub Issues.
+
+- Инициализация локального workflow закрыта 2026-08-13: `MAP.md`, `docs/wayfinder/tickets/`, `Wayfinding operations`, `CONTEXT.md` → `Current status`.
+- Remaining spec/decision work маршрутизируется через `MAP.md`; implementation work остаётся в `docs/prototype/PLAN-v0.1-deepseek.md`.
 - Baseline-числа боя и матрица коллизий → `docs/specs/phase-1/` (файлами, линкуются из ишью).
 - GUT 9.7.1 в `addons/` + gdtoolkit-конфиг + `.gitattributes` (LFS до первых ассетов).
 </content>
