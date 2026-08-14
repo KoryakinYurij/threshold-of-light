@@ -85,8 +85,8 @@ Game-design and production companion: extraction risk/reward math, economy fauce
 
 Production pipeline (prototype vs vertical slice, phase mapping), solo tool stack with licenses, CI/CD reference (gdtoolkit + GUT + Godot CI + Butler), production-grade SaveManager reference, anti-patterns, and the project's AI prompt library. See `docs/research/production-and-ai-workflow-supplement.md`.
 
-### Required MCP Server: godot-mcp
-**CRITICAL FOR ALL AGENTS:** Working in this repository requires the **`godot-mcp`** server ([Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp)). It bridges the AI agent with Godot 4.7, allowing process execution, scene launching, and real-time debug log capture.
+### godot-mcp — предпочтительный инструмент, не обязательный блокер
+**`godot-mcp`** ([Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp)) — предпочтительный способ интерактивного запуска, инспекции сцен и debug capture. Отсутствие MCP не блокирует документационный research и CLI/headless verification. Если задача требует интерактивной инспекции сцены, которую нельзя надёжно сделать через CLI, — укажи это явно как ограничение.
 - Root configuration file: `.mcp.json`
 - Command: `npx -y @coding-solo/godot-mcp`
 - Skill reference: `.agents/skills/godot-mcp-setup/SKILL.md`

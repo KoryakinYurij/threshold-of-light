@@ -51,7 +51,7 @@ Get-ChildItem docs/wayfinder/tickets/*.md |
 
 <!-- Закрытые tickets добавляются сюда только после resolution и закрытия. -->
 
-Пока закрытых решений в этой карте нет.
+- **WF-001 (resolved 2026-08-14):** канонический статус Phase 1 восстановлен — T-03b/T-04/T-05 реализованы, автотесты на Windows зелёные, owner playtest не выполнен; frontier — WF-002. По решению владельца папка `docs/ai-agents/` удалена (идея AI-профилей отменена).
 
 ## Not yet specified
 

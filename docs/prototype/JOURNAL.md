@@ -298,14 +298,17 @@
 
 ---
 
-## 2026-08-12 — Профили AI-агентов для прототипа (документация, без регистрации)
+## 2026-08-14 — WF-001 закрыт; удалена docs/ai-agents (решение владельца)
 
 **Сделано:**
-- Создана папка `docs/ai-agents/` с 4 спроектированными профилями (`godot-architect`, `godot-game-dev`, `godot-tester`, `godot-build-engineer`) и 4 встроенными (`mavis`, `general`, `coder`, `verifier`).
-- Файлы: `README.md` (карта + чеклист для независимого ревьюера), `decisions.md` (источники: Anthropic subagents, orchestrator-worker, GodotPrompter, Waltermire 17 agents, Rajiv Prab 13-step workflow), `patterns.md` (8 паттернов оркестрации), `setup.md` (команды MiniMax).
+- WF-001 (001-phase1-scope-and-status.md) → resolved: статусы T-03b/T-04/T-05 сверены с JOURNAL, PLAN, CONTEXT, README и тестовым прогоном.
+- По решению владельца удалена папка `docs/ai-agents/` (профили AI-агентов); упоминания вычищены из CONTEXT; `tickets/TEMPLATE.md` (создан вопреки правилам WF-001) удалён.
+- PLAN: T-04 больше не значится «блокирована» (реализована 2026-08-09); extraction-семантика приведена к ADR-007 — отдельного extraction-узла нет, выход после любого очищенного узла; «владельца не спрашивать» → HITL (AFK-ресёрч сам, game feel/acceptance — владелец).
+- AGENTS.md: godot-mcp — предпочтительный инструмент, не обязательный блокер. CONTEXT Current status переписан по канону.
+
+**Проверено на Windows (headless, Godot 4.7.1, 2026-08-14):** import RC=0 · run_tests 79/79 · combat 25/25 · expedition 20/20 · hub 9/9 · GUT 6/6 (13025 ассертов) · `--quit-after 60` RC=0.
 
 **Осталось:**
-- Проверка с независимым агентом (по чеклисту в `README.md`).
-- Создание 4 профилей через `mavis agent create` (команды в `setup.md`) — только после одобрения.
-- `JOURNAL.md` запись о финальном создании профилей (отдельный тикет).
+- Owner playtest полного цикла hub → expedition → combat → extraction/death → hub не выполнен.
+- Frontier: WF-002 (owner combat gate); следом WF-003, WF-004.
 

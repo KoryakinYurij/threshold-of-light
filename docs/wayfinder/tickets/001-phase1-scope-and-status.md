@@ -4,8 +4,8 @@ title: Reconcile the current Phase 1 scope and status
 parent: MAP.md
 type: research
 mode: AFK
-status: open
-assignee:
+status: resolved
+assignee: buffy
 blocked_by: []
 ---
 
@@ -53,5 +53,15 @@ JOURNAL не расходились по текущей фазе?
 
 ## Resolution
 
-Открыт. Решение появляется только в resolution block после проверки и
-обновления документов.
+**Канонический статус Phase 1 (2026-08-14):**
+- **Реализовано:** T-03b (combat), T-04 (экспедиция), T-05 (хаб/экономика) — JOURNAL 2026-08-09/10.
+- **Проверено автоматикой** (Windows headless, Godot 4.7.1, 2026-08-14, HEAD f7b42e2 + doc-правки): import RC=0, run_tests 79/79, combat_smoke 25/25, expedition_smoke 20/20, hub_smoke 9/9, GUT 6/6 (13025 ассертов), `--quit-after 60` RC=0.
+- **Не проверено владельцем:** визуальный playtest полного цикла hub → expedition → combat → extraction/death → hub.
+- **Current frontier:** WF-002 (owner combat repeatability gate); следом WF-003, WF-004.
+- **Решение владельца 2026-08-14:** папка `docs/ai-agents/` удалена, идея AI-профилей отменена.
+
+**Исправленные противоречия:** PLAN (T-04 «блокирована» → реализована; extraction-семантика → ADR-007; «владельца не спрашивать» → HITL-политика); CONTEXT Current status переписан по канону; godot-mcp в AGENTS.md — предпочтение, не блокер; удалены `docs/ai-agents/` и `docs/wayfinder/tickets/TEMPLATE.md`.
+
+**Изменённые документы:** CONTEXT.md, MAP.md (Decisions so far), PLAN-v0.1-deepseek.md, AGENTS.md, JOURNAL.md (запись 2026-08-14).
+
+**Ограничения проверки:** headless scene flow (menu → hub) намеренно пропускается `run_tests.gd`; owner playtest не выполнен.
