@@ -322,7 +322,7 @@
 - `expedition_map.gd`: эвакуация после любого очищенного узла (ADR-007); порог «≥2» убран из кнопки и handler.
 - `tests/expedition_smoke.gd` + `tests/hub_smoke.gd`: добавлены `await`; ассерты под ADR-007.
 - `tools/test.cmd`: RC import сохраняется сразу, `RC=0` инициализируется.
-- Документы: CONTEXT (MCP — предпочтение), README (UID-примечание удалено, acceptance → ADR-007, дерево помечено целевым), PLAN (HITL в шаблоне, техдолг T-03b выполнен, явный frontier), `blocked_by` WF-002/003 очищен.
+- Документы: CONTEXT (MCP — предпочтение), README (UID-примечание удалено, acceptance → ADR-007, дерево помечено целевым), PLAN (HITL в шаблоне, техдолг T-03b синхронизирован — `data/*` частично, «Звук» deferred T-07, явный frontier), `blocked_by` WF-002/003 очищен.
 
 **Проверено на Windows (headless, Godot 4.7.1, 2026-08-14):** import RC=0 · run_tests 79/79 · combat 25/25 · expedition **27/27** · hub **20/20** · GUT 6/6 (13025) · `--quit-after 60` RC=0.
 

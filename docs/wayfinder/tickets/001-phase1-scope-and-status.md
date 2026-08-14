@@ -62,7 +62,7 @@ JOURNAL не расходились по текущей фазе?
 - **Current frontier:** WF-002 (owner combat repeatability gate); следом WF-003, WF-004.
 - **Решение владельца 2026-08-14:** папка `docs/ai-agents/` удалена, идея AI-профилей отменена.
 
-**Исправленные противоречия:** runtime `expedition_map.gd` → ADR-007; `await` в expedition/hub smoke; `tools/test.cmd` сохраняет RC import; PLAN (T-04 не «блокирована», HITL-политика, техдолг T-03b помечен выполненным, явный frontier); README (UID-примечание удалено — UID валиден, acceptance → ADR-007, дерево помечено целевым); CONTEXT (MCP — предпочтение, не требование); godot-mcp в AGENTS.md — предпочтение; `blocked_by` WF-002/003 очищен; удалены `docs/ai-agents/` (13 tracked-файлов) и untracked `TEMPLATE.md`.
+**Исправленные противоречия:** runtime `expedition_map.gd` → ADR-007; `await` в expedition/hub smoke; `tools/test.cmd` сохраняет RC import; PLAN (T-04 не «блокирована», HITL-политика, техдолг T-03b синхронизирован (всё сделано, кроме `data/*` — частично и «Звук» — deferred T-07), явный frontier); README (UID-примечание удалено — UID валиден, acceptance → ADR-007, дерево помечено целевым); CONTEXT (MCP — предпочтение, не требование); godot-mcp в AGENTS.md — предпочтение; `blocked_by` WF-002/003 очищен; удалены `docs/ai-agents/` (13 tracked-файлов) и untracked `TEMPLATE.md`.
 
 **Изменённые файлы:** `scenes/expedition/expedition_map.gd`, `tests/expedition_smoke.gd`, `tests/hub_smoke.gd`, `tools/test.cmd`, `CONTEXT.md`, `README.md`, `PLAN-v0.1-deepseek.md`, `MAP.md`, `AGENTS.md`, `JOURNAL.md`, `docs/wayfinder/tickets/002…004`.
 

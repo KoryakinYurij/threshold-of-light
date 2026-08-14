@@ -240,6 +240,9 @@ func _on_node_cleared(_index: int, _rewards: Dictionary) -> void:
 func _on_evacuate_pressed() -> void:
 	if not GameState.has_run():
 		return
+	# ADR-007: эвакуация после любого очищенного узла, но не со START (ничего не зачищено).
+	if graph != null and GameState.current_run.current_node_index == graph.start_index:
+		return
 	EventBus.extraction_requested.emit()
 
 
