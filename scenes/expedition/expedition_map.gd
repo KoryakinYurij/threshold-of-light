@@ -6,7 +6,7 @@ extends Control
 ##
 ## После каждого очищенного узла — выбор «эвакуироваться / продолжить» с явными
 ## цифрами: сколько уносит сейчас и что теряет при смерти (ADR-007 §3, Q-06).
-## Эвакуация — только после ≥2 узлов (Q-06). Победа над guardian — тоже выход.
+## Эвакуация — после любого очищенного узла (ADR-007). Победа над guardian — тоже выход.
 ##
 ## Состояние карты живёт в RunState, сцена перестраивается из него — поэтому
 ## возврат с арены (новый инстанс карты) рисует то же самое.
@@ -158,7 +158,6 @@ func _refresh() -> void:
 		return
 	var run := GameState.current_run
 	var node: RouteGraph.RouteNodeData = graph.node_at(run.current_node_index)
-	var cleared: int = run.visited_nodes.size() - 1
 
 	_hud_label.text = "ЭКСПЕДИЦИЯ · сид %d" % run.master_seed
 	_resources_label.text = "Материалы %d  ·  Нест. %d  ·  Восп. %d" % [run.pending_materials, run.pending_unstable_loot, run.pending_memories]
@@ -190,12 +189,8 @@ func _refresh() -> void:
 	else:
 		_choice_text.text = "Узел зачищен — глубина %d/%d\nЗабрать сейчас: Материалы %d · Нест. %d · Восп. %d\nПри смерти дальше: нестабильная добыча и половина воспоминаний пропадают" \
 				% [node.row + 1, RouteGraph.ROW_COUNT, run.pending_materials, run.pending_unstable_loot, run.pending_memories]
-		if cleared < 2:
-			_evacuate_button.text = "Эвакуация после 2 узлов (зачищено: %d)" % cleared
-			_evacuate_button.disabled = true
-		else:
-			_evacuate_button.text = "Эвакуироваться (забрать %d)" % run.pending_materials
-			_evacuate_button.disabled = false
+		_evacuate_button.text = "Эвакуироваться (забрать %d)" % run.pending_materials
+		_evacuate_button.disabled = false
 		_choice_panel.visible = true
 	queue_redraw()
 
@@ -244,9 +239,6 @@ func _on_node_cleared(_index: int, _rewards: Dictionary) -> void:
 
 func _on_evacuate_pressed() -> void:
 	if not GameState.has_run():
-		return
-	# Порог Q-06: минимум 2 пройденных узла.
-	if GameState.current_run.visited_nodes.size() - 1 < 2:
 		return
 	EventBus.extraction_requested.emit()
 

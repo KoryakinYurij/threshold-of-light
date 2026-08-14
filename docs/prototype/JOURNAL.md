@@ -312,3 +312,20 @@
 - Owner playtest полного цикла hub → expedition → combat → extraction/death → hub не выполнен.
 - Frontier: WF-002 (owner combat gate); следом WF-003, WF-004.
 
+---
+
+## 2026-08-14 (2) — ADR-007 в runtime + честный smoke-прогон (после независимого review)
+
+**Найдено review:** запись выше ошибочно заявляла, что extraction-семантика приведена к ADR-007, но `expedition_map.gd` всё ещё требовал ≥2 узла; smoke-тесты занижали покрытие из-за пропущенных `await` (expedition 20, hub 9).
+
+**Исправлено:**
+- `expedition_map.gd`: эвакуация после любого очищенного узла (ADR-007); порог «≥2» убран из кнопки и handler.
+- `tests/expedition_smoke.gd` + `tests/hub_smoke.gd`: добавлены `await`; ассерты под ADR-007.
+- `tools/test.cmd`: RC import сохраняется сразу, `RC=0` инициализируется.
+- Документы: CONTEXT (MCP — предпочтение), README (UID-примечание удалено, acceptance → ADR-007, дерево помечено целевым), PLAN (HITL в шаблоне, техдолг T-03b выполнен, явный frontier), `blocked_by` WF-002/003 очищен.
+
+**Проверено на Windows (headless, Godot 4.7.1, 2026-08-14):** import RC=0 · run_tests 79/79 · combat 25/25 · expedition **27/27** · hub **20/20** · GUT 6/6 (13025) · `--quit-after 60` RC=0.
+
+**Осталось:**
+- Owner playtest полного цикла не выполнен; frontier WF-002, следом WF-003/WF-004.
+

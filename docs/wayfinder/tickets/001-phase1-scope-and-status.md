@@ -53,15 +53,17 @@ JOURNAL не расходились по текущей фазе?
 
 ## Resolution
 
-**Канонический статус Phase 1 (2026-08-14):**
+**Канонический статус Phase 1 (2026-08-14, исправлен после независимого review):**
 - **Реализовано:** T-03b (combat), T-04 (экспедиция), T-05 (хаб/экономика) — JOURNAL 2026-08-09/10.
-- **Проверено автоматикой** (Windows headless, Godot 4.7.1, 2026-08-14, HEAD f7b42e2 + doc-правки): import RC=0, run_tests 79/79, combat_smoke 25/25, expedition_smoke 20/20, hub_smoke 9/9, GUT 6/6 (13025 ассертов), `--quit-after 60` RC=0.
+- **ADR-007 в runtime:** `expedition_map.gd` больше не требует 2 узла — эвакуация доступна после любого очищенного узла.
+- **Проверено автоматикой** (Windows headless, Godot 4.7.1, 2026-08-14): import RC=0, run_tests 79/79, combat_smoke 25/25, expedition_smoke 27/27, hub_smoke 20/20, GUT 6/6 (13025 ассертов), `--quit-after 60` RC=0.
+- **Исправление честности прогона:** ранние 20/20 (expedition) и 9/9 (hub) были неполными из-за пропущенных `await` в smoke-тестах; после исправления счётчики 27 и 20, все зелёные.
 - **Не проверено владельцем:** визуальный playtest полного цикла hub → expedition → combat → extraction/death → hub.
 - **Current frontier:** WF-002 (owner combat repeatability gate); следом WF-003, WF-004.
 - **Решение владельца 2026-08-14:** папка `docs/ai-agents/` удалена, идея AI-профилей отменена.
 
-**Исправленные противоречия:** PLAN (T-04 «блокирована» → реализована; extraction-семантика → ADR-007; «владельца не спрашивать» → HITL-политика); CONTEXT Current status переписан по канону; godot-mcp в AGENTS.md — предпочтение, не блокер; удалены `docs/ai-agents/` и `docs/wayfinder/tickets/TEMPLATE.md`.
+**Исправленные противоречия:** runtime `expedition_map.gd` → ADR-007; `await` в expedition/hub smoke; `tools/test.cmd` сохраняет RC import; PLAN (T-04 не «блокирована», HITL-политика, техдолг T-03b помечен выполненным, явный frontier); README (UID-примечание удалено — UID валиден, acceptance → ADR-007, дерево помечено целевым); CONTEXT (MCP — предпочтение, не требование); godot-mcp в AGENTS.md — предпочтение; `blocked_by` WF-002/003 очищен; удалены `docs/ai-agents/` (13 tracked-файлов) и untracked `TEMPLATE.md`.
 
-**Изменённые документы:** CONTEXT.md, MAP.md (Decisions so far), PLAN-v0.1-deepseek.md, AGENTS.md, JOURNAL.md (запись 2026-08-14).
+**Изменённые файлы:** `scenes/expedition/expedition_map.gd`, `tests/expedition_smoke.gd`, `tests/hub_smoke.gd`, `tools/test.cmd`, `CONTEXT.md`, `README.md`, `PLAN-v0.1-deepseek.md`, `MAP.md`, `AGENTS.md`, `JOURNAL.md`, `docs/wayfinder/tickets/002…004`.
 
 **Ограничения проверки:** headless scene flow (menu → hub) намеренно пропускается `run_tests.gd`; owner playtest не выполнен.

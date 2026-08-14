@@ -61,7 +61,7 @@ See `README.md` for full design doc.
 - See `docs/research/godot-47-supplement.md` for Godot 4.7 / GDScript specifics and genre-technical details.
 - See `docs/research/design-and-release-supplement.md` for game design and production: push-your-luck evacuation balance, 4-resource economy, route-graph generation invariants, game feel, 2D lighting, playtesting/telemetry, itch.io/Steam release path.
 - See `docs/research/production-and-ai-workflow-supplement.md` for production pipeline (prototype vs vertical slice), tool stack, CI/CD, production SaveManager reference, and the prompt library for AI sessions.
-- **MCP Server requirement:** AI agents working in this project must use the `@coding-solo/godot-mcp` server configured in `.mcp.json` to run scenes, capture debug output, and inspect nodes.
+- **MCP Server (предпочтительно, не обязательно):** `@coding-solo/godot-mcp` (`.mcp.json`) удобен для интерактивного запуска, инспекции сцен и debug capture; отсутствие MCP не блокирует документационную работу и headless-проверки.
 - **Negative scope:** Strict single-player PC focus. No multiplayer/RPC, no MOBA lane/tower logic, no idle/clicker numbers scaling, no mobile touch controls.
 - No external dependencies for MVP core loop.
 - Save format: JSON via `FileAccess` for save slots; `ConfigFile` (INI) only for settings (see ADR-001). Atomic write, 3 slots, backup.
@@ -82,7 +82,7 @@ See `README.md` for full design doc.
 
 - **Branch:** `прототип-дипсик`.
 - **Implemented milestone:** T-03b (combat), T-04 (expedition), T-05 (hub/economy) — JOURNAL 2026-08-09/10.
-- **Automated verification (Windows headless, Godot 4.7.1, 2026-08-14):** import, run_tests 79/79, combat_smoke 25/25, expedition_smoke 20/20, hub_smoke 9/9, GUT 6/6 (13025 ассертов) — все RC=0.
+- **Automated verification (Windows headless, Godot 4.7.1, 2026-08-14):** import, run_tests 79/79, combat_smoke 25/25, expedition_smoke 27/27, hub_smoke 20/20, GUT 6/6 (13025 ассертов) — все RC=0.
 - **Owner verification still required:** визуальный playtest полного цикла hub → expedition → combat → extraction/death → hub.
 - **Current frontier:** WF-002 (owner combat repeatability gate).
 - **Following tickets:** WF-003 (owner-playable full loop), WF-004 (handoff gaps после playtest).

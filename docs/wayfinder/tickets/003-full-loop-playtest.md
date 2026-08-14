@@ -6,7 +6,7 @@ type: prototype
 mode: HITL
 status: open
 assignee:
-blocked_by: [WF-001, WF-002]
+blocked_by: [WF-002]
 ---
 
 # WF-003 — Validate the owner-playable hub to extraction loop

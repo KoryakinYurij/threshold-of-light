@@ -6,7 +6,7 @@ type: grilling
 mode: HITL
 status: open
 assignee:
-blocked_by: [WF-001]
+blocked_by: []
 ---
 
 # WF-002 — Re-run the owner combat repeatability gate

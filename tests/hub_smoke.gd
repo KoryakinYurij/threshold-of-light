@@ -19,10 +19,10 @@ func _ready() -> void:
 	SaveManager.delete_slot(TEST_SLOT)
 
 	_smoke_module_definition()
-	_smoke_upgrade_success()
-	_smoke_upgrade_no_resources()
-	_smoke_upgrade_max_level()
-	_smoke_combat_arena_module_integration()
+	await _smoke_upgrade_success()
+	await _smoke_upgrade_no_resources()
+	await _smoke_upgrade_max_level()
+	await _smoke_combat_arena_module_integration()
 
 	SaveManager.delete_slot(TEST_SLOT)
 	print("")

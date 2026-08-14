@@ -4,7 +4,7 @@ extends Node
 ## - контроллер: забег, вход/зачистка узлов, накопление pending_*;
 ## - эвакуацию и смерть по таблице ADR-002 (100% / 0% / ~50%);
 ## - карту: все узлы на месте, кликабельны только дети, небоевой узел
-##   разрешается на месте, порог эвакуации (Q-06: минимум 2 узла).
+##   разрешается на месте, эвакуация доступна после любого очищенного узла (ADR-007).
 ## Run: godot --headless --path . res://tests/expedition_smoke.tscn
 
 const TEST_SLOT: int = 2
@@ -25,7 +25,7 @@ func _ready() -> void:
 	_smoke_graph()
 	_smoke_controller_extraction()
 	_smoke_death_losses()
-	_smoke_map()
+	await _smoke_map()
 
 	_reattach_router()
 	SaveManager.delete_slot(TEST_SLOT)
@@ -116,7 +116,7 @@ func _smoke_death_losses() -> void:
 	_check(not GameState.has_run(), "забег после смерти завершён")
 
 
-## Карта: рендер, кликабельность детей, разрешение небоевого узла, порог эвакуации.
+## Карта: рендер, кликабельность детей, разрешение небоевого узла, эвакуация (ADR-007).
 func _smoke_map() -> void:
 	print("[карта: рендер и выбор]")
 	# Найти сид, где у START есть небоевой ребёнок (для теста без маршрутизации).
@@ -160,17 +160,7 @@ func _smoke_map() -> void:
 	_check(run.current_node_index == noncombat_child, "текущий узел сменился на выбранный")
 	_check(run.visited_nodes.size() == 2, "небоевой узел засчитан (visited == 2)")
 	_check(run.pending_materials > before, "небоевой узел дал награду (%d -> %d)" % [before, run.pending_materials])
-	_check((map._evacuate_button as Button).disabled, "после 1 узла эвакуация заблокирована (Q-06)")
-	_check((map._evacuate_button as Button).text.begins_with("Эвакуация после 2"), "текст порога виден")
-
-	# Симуляция второго зачищенного узла (без маршрутизации сцены) -> порог открыт.
-	var graph := ExpeditionController.graph
-	var second: int = graph.children_of(noncombat_child)[0]
-	run.visited_nodes.append(second)
-	run.current_node_index = second
-	map._refresh()
-	await get_tree().process_frame
-	_check(not (map._evacuate_button as Button).disabled, "после 2 узлов эвакуация доступна")
+	_check(not (map._evacuate_button as Button).disabled, "после 1 узла эвакуация доступна (ADR-007)")
 	_check((map._evacuate_button as Button).text.begins_with("Эвакуироваться"), "текст кнопки эвакуации")
 
 	map.queue_free()
