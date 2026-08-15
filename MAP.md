@@ -59,7 +59,9 @@ Get-ChildItem docs/wayfinder/tickets/*.md |
 - Какие дополнительные Phase 1 вопросы проявятся после owner playtest полного
   цикла, если текущие implementation gaps окажутся закрыты.
 - Какие значения баланса стоит калибровать после получения playtest evidence,
-  а не до него.
+  а не до него; известные расхождение экономики Кузницы и невидимые placeholders
+  пустых сокетов уже адресованы в [WF-004](docs/wayfinder/tickets/004-phase1-handoff-gaps.md),
+  но не классифицируются до [WF-003](docs/wayfinder/tickets/003-full-loop-playtest.md).
 
 ## Out of scope
 

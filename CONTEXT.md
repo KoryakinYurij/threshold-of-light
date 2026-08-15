@@ -87,6 +87,8 @@ See `README.md` for full design doc.
 - **Owner verification still required:** визуальный playtest полного цикла hub → expedition → combat → extraction/death → hub.
 - **Current frontier:** WF-003 (owner-playable full loop).
 - **Following ticket:** WF-004 (handoff gaps после playtest).
+- **Runtime economy contract for WF-003:** canonical JSON uses Forge costs 0/5/12 Materials + 0/0/1 Memories; the older 0/70/140 + 0/6/14 unstable-loot values are a research calibration target, not the current build. WF-004 classifies any retuning after playtest.
+- **Known T-05 UI gap:** all four socket positions exist, but empty `Socket1`–`Socket3` are invisible `Marker2D`; visible placeholders required by SPEC-02/Q-10 remain for WF-004 classification.
 - **Known verification limitation:** headless scene flow (menu → hub) намеренно пропускается в headless-режиме.
 - **Decision map:** [`MAP.md`](MAP.md).
 - **Decision tickets:** [`docs/wayfinder/tickets/`](docs/wayfinder/tickets/).
