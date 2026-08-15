@@ -83,13 +83,14 @@ See `README.md` for full design doc.
 - **Branch:** `прототип-дипсик`.
 - **Implemented milestone:** T-03b (combat), T-04 (expedition), T-05 (hub/economy) — JOURNAL 2026-08-09/10.
 - **Automated verification (Windows headless, Godot 4.7.1, 2026-08-14):** import, run_tests 79/79, combat_smoke 25/25, expedition_smoke 27/27, hub_smoke 20/20, GUT 6/6 (13025 ассертов) — все RC=0.
+- **Owner combat gate:** WF-002 закрыт 2026-08-15 — владелец подтвердил, что повторный mini-gate после T-03b уже проходил; пропущена была запись, а не проверка.
 - **Owner verification still required:** визуальный playtest полного цикла hub → expedition → combat → extraction/death → hub.
-- **Current frontier:** WF-002 (owner combat repeatability gate).
-- **Following tickets:** WF-003 (owner-playable full loop), WF-004 (handoff gaps после playtest).
+- **Current frontier:** WF-003 (owner-playable full loop).
+- **Following ticket:** WF-004 (handoff gaps после playtest).
 - **Known verification limitation:** headless scene flow (menu → hub) намеренно пропускается в headless-режиме.
 - **Decision map:** [`MAP.md`](MAP.md).
 - **Decision tickets:** [`docs/wayfinder/tickets/`](docs/wayfinder/tickets/).
 - **Execution roadmap:** `docs/prototype/PLAN-v0.1-deepseek.md`.
 - **Evidence/history:** `docs/prototype/JOURNAL.md`.
 - **Canonical tracker:** local Markdown Wayfinder files; GitHub Issues are legacy/reference only.
-- **Last status review:** 2026-08-14.
+- **Last status review:** 2026-08-15.
