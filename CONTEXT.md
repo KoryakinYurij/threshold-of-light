@@ -83,13 +83,16 @@ See `README.md` for full design doc.
 - **Branch:** `прототип-дипсик`.
 - **Implemented milestone:** T-03b (combat), T-04 (expedition), T-05 (hub/economy) — JOURNAL 2026-08-09/10.
 - **Automated verification (Windows headless, Godot 4.7.1, 2026-08-14):** import, run_tests 79/79, combat_smoke 25/25, expedition_smoke 27/27, hub_smoke 20/20, GUT 6/6 (13025 ассертов) — все RC=0.
+- **Owner combat gate:** WF-002 закрыт 2026-08-15 — владелец подтвердил, что повторный mini-gate после T-03b уже проходил; пропущена была запись, а не проверка.
 - **Owner verification still required:** визуальный playtest полного цикла hub → expedition → combat → extraction/death → hub.
-- **Current frontier:** WF-002 (owner combat repeatability gate).
-- **Following tickets:** WF-003 (owner-playable full loop), WF-004 (handoff gaps после playtest).
+- **Current frontier:** WF-003 (owner-playable full loop).
+- **Following ticket:** WF-004 (handoff gaps после playtest).
+- **Runtime economy contract for WF-003:** canonical JSON uses Forge costs 0/5/12 Materials + 0/0/1 Memories; the older 0/70/140 + 0/6/14 unstable-loot values are a research calibration target, not the current build. WF-004 classifies any retuning after playtest.
+- **Known T-05 UI gap:** all four socket positions exist, but empty `Socket1`–`Socket3` are invisible `Marker2D`; visible placeholders required by SPEC-02/Q-10 remain for WF-004 classification.
 - **Known verification limitation:** headless scene flow (menu → hub) намеренно пропускается в headless-режиме.
 - **Decision map:** [`MAP.md`](MAP.md).
 - **Decision tickets:** [`docs/wayfinder/tickets/`](docs/wayfinder/tickets/).
 - **Execution roadmap:** `docs/prototype/PLAN-v0.1-deepseek.md`.
 - **Evidence/history:** `docs/prototype/JOURNAL.md`.
 - **Canonical tracker:** local Markdown Wayfinder files; GitHub Issues are legacy/reference only.
-- **Last status review:** 2026-08-14.
+- **Last status review:** 2026-08-15.

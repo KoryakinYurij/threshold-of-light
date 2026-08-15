@@ -11,7 +11,7 @@
 
 Подготовить Phase 1 Greybox к следующему автономному execution-циклу:
 решения и оставшиеся проверки для полного owner-playable цикла
-**hub → expedition → combat → extraction → hub** ясны, зафиксированы и
+**hub → expedition → combat → extraction/death → hub** ясны, зафиксированы и
 переданы в `docs/prototype/PLAN-v0.1-deepseek.md` без скрытых блокеров.
 
 ## Notes
@@ -51,14 +51,17 @@ Get-ChildItem docs/wayfinder/tickets/*.md |
 
 <!-- Закрытые tickets добавляются сюда только после resolution и закрытия. -->
 
-- **WF-001 (resolved 2026-08-14):** канонический статус Phase 1 восстановлен — T-03b/T-04/T-05 реализованы, автотесты на Windows зелёные, owner playtest не выполнен; frontier — WF-002. По решению владельца папка `docs/ai-agents/` удалена (идея AI-профилей отменена).
+- **[WF-001](docs/wayfinder/tickets/001-phase1-scope-and-status.md) (resolved 2026-08-14):** канонический статус Phase 1 восстановлен — T-03b/T-04/T-05 реализованы, автотесты на Windows зелёные, owner playtest полного цикла не выполнен. По решению владельца папка `docs/ai-agents/` удалена (идея AI-профилей отменена).
+- **[WF-002](docs/wayfinder/tickets/002-owner-combat-gate.md) (resolved 2026-08-15):** владелец подтвердил, что повторный combat mini-gate после T-03b уже был пройден и открыл T-04; в JOURNAL отсутствовал результат, а не сам gate. Неизвестные исходные дата/build/дословный ответ не выдумываются. Текущий frontier — WF-003.
 
 ## Not yet specified
 
 - Какие дополнительные Phase 1 вопросы проявятся после owner playtest полного
   цикла, если текущие implementation gaps окажутся закрыты.
 - Какие значения баланса стоит калибровать после получения playtest evidence,
-  а не до него.
+  а не до него; известные расхождение экономики Кузницы и невидимые placeholders
+  пустых сокетов уже адресованы в [WF-004](docs/wayfinder/tickets/004-phase1-handoff-gaps.md),
+  но не классифицируются до [WF-003](docs/wayfinder/tickets/003-full-loop-playtest.md).
 
 ## Out of scope
 

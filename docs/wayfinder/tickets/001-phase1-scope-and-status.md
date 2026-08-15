@@ -53,13 +53,14 @@ JOURNAL не расходились по текущей фазе?
 
 ## Resolution
 
-**Канонический статус Phase 1 (2026-08-14, исправлен после независимого review):**
+**Канонический статус Phase 1 (2026-08-14, исправлен после независимого review и дополнен gate-reconciliation 2026-08-15):**
 - **Реализовано:** T-03b (combat), T-04 (экспедиция), T-05 (хаб/экономика) — JOURNAL 2026-08-09/10.
 - **ADR-007 в runtime:** `expedition_map.gd` больше не требует 2 узла — эвакуация доступна после любого очищенного узла.
 - **Проверено автоматикой** (Windows headless, Godot 4.7.1, 2026-08-14): import RC=0, run_tests 79/79, combat_smoke 25/25, expedition_smoke 27/27, hub_smoke 20/20, GUT 6/6 (13025 ассертов), `--quit-after 60` RC=0.
 - **Исправление честности прогона:** ранние 20/20 (expedition) и 9/9 (hub) были неполными из-за пропущенных `await` в smoke-тестах; после исправления счётчики 27 и 20, все зелёные.
+- **Owner combat gate:** WF-002 resolved 2026-08-15 — владелец подтвердил, что повторный mini-gate после T-03b уже был пройден до начала T-04; отсутствовала запись результата, а не проверка. Точные исходные дата/build/формулировка неизвестны и не реконструируются.
 - **Не проверено владельцем:** визуальный playtest полного цикла hub → expedition → combat → extraction/death → hub.
-- **Current frontier:** WF-002 (owner combat repeatability gate); следом WF-003, WF-004.
+- **Current frontier:** WF-003 (owner-playable full loop); следом WF-004.
 - **Решение владельца 2026-08-14:** папка `docs/ai-agents/` удалена, идея AI-профилей отменена.
 
 **Исправленные противоречия:** runtime `expedition_map.gd` → ADR-007; `await` в expedition/hub smoke; `tools/test.cmd` сохраняет RC import; PLAN (T-04 не «блокирована», HITL-политика, техдолг T-03b синхронизирован (всё сделано, кроме `data/*` — частично и «Звук» — deferred T-07), явный frontier); README (UID-примечание удалено — UID валиден, acceptance → ADR-007, дерево помечено целевым); CONTEXT (MCP — предпочтение, не требование); godot-mcp в AGENTS.md — предпочтение; `blocked_by` WF-002/003 очищен; удалены `docs/ai-agents/` (13 tracked-файлов) и untracked `TEMPLATE.md`.
